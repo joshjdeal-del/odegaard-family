@@ -248,6 +248,9 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
       <p class="msg" id="pMsg"></p>
       <h3>Everyone signed up</h3>
       <ul class="plist" id="pList"></ul>
+      <h3>Sign-in history</h3>
+      <p class="note" style="margin:0">Newest first. Phones stay signed in, so most lines are someone opening the app.</p>
+      <ul class="plist" id="pLog"></ul>
     </div>
   </div>
 </div>
@@ -287,7 +290,8 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 <script>
 (function(){
 const CATS=[["breakfast","Breakfast","#e9a521"],["apps","Appetizers & Snacks","#e07a3f"],["soups","Soups & Salads","#5f8f4e"],["mains","Main Dishes","#c8402a"],["sides","Sides","#c98a4b"],["breads","Breads","#a9773f"],["desserts","Desserts & Baking","#d95f86"],["drinks","Drinks","#3f8fb0"],["preserves","Canning & Preserves","#9c3d54"],["other","Other","#7d7068"]];
-const S={sec:"recipes",events:[],photos:[],ev:null,pf:{},sel:{},selMode:false,shown:[],evKey:"",lbId:null,evEditing:null,token:null,me:null,list:[],names:{},people:[],settings:{},loaded:false,cat:"all",who:"all",q:"",sort:"new",edit:null,files:[],blobs:{},busy:0,openId:null,viewKey:""};
+const dev=(()=>{const u=navigator.userAgent||"";return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Macintosh/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other"})();
+const S={log:[],sec:"recipes",events:[],photos:[],ev:null,pf:{},sel:{},selMode:false,shown:[],evKey:"",lbId:null,evEditing:null,token:null,me:null,list:[],names:{},people:[],settings:{},loaded:false,cat:"all",who:"all",q:"",sort:"new",edit:null,files:[],blobs:{},busy:0,openId:null,viewKey:""};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const str=v=>typeof v==="string"?v:typeof v==="number"?String(v):"";
@@ -324,20 +328,20 @@ $("#lform").addEventListener("submit",async e=>{
   if(name.length<2){m.textContent="Enter your name.";return}
   if(!/^\d{4}$/.test(code)){m.textContent="Enter the last 4 digits of your phone number.";return}
   b.disabled=true;b.textContent="Opening…";
-  try{const r=await run("login",name,code);S.token=r.token;S.me=r.me;LS.set("rb_token",r.token);LS.set("rb_name",name);$("#lCode").value="";startApp()}
+  try{const r=await run("login",name,code,dev);S.token=r.token;S.me=r.me;LS.set("rb_token",r.token);LS.set("rb_name",name);$("#lCode").value="";startApp()}
   catch(err){m.textContent=errMsg(err)}
   b.disabled=false;b.textContent="Come on in";
 });
 $("#outBtn").onclick=signOut;
 
-async function load(){
-  const d=await call("getAll");
+async function load(opened){
+  const d=await call("getAll",opened===true,dev);S.log=Array.isArray(d.log)?d.log:[];
   S.me=d.me;S.names=d.names||{};S.list=Array.isArray(d.recipes)?d.recipes:[];S.people=d.people||[];S.settings=d.settings||{};S.events=Array.isArray(d.events)?d.events:[];S.photos=Array.isArray(d.photos)?d.photos:[];S.loaded=true;
   render();renderPhotos();syncView();if(!$("#people").hidden)renderPeople();
 }
 function startApp(){
   $("#login").hidden=true;$("#app").hidden=false;S.loaded=false;renderSec();
-  load().catch(e=>{if(S.token){S.loaded=true;render();state(`<p>Couldn't load the recipes. ${esc(errMsg(e))}</p><button class="btn ghost" data-retry>Try again</button>`)}});
+  load(true).catch(e=>{if(S.token){S.loaded=true;render();state(`<p>Couldn't load the recipes. ${esc(errMsg(e))}</p><button class="btn ghost" data-retry>Try again</button>`)}});
 }
 setInterval(()=>{if(S.token&&document.visibilityState==="visible"&&$("#edit").hidden&&!S.up)load().catch(()=>{})},60000);
 document.addEventListener("visibilitychange",()=>{if(S.token&&document.visibilityState==="visible"&&$("#edit").hidden)load().catch(()=>{})});
@@ -456,11 +460,13 @@ async function save(e){
   btn.disabled=false;btn.textContent="Save recipe";
 }
 
+const when=t=>new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 function renderPeople(){
+  $("#pLog").innerHTML=S.log.map(l=>`<li><span class="who"><b>${esc(l.name||nm(l.personId))}</b><small>${esc(l.kind)}${l.device?" · "+esc(l.device):""}</small></span><small style="color:var(--mut);white-space:nowrap">${esc(when(l.ts))}</small></li>`).join("")||`<li>Nothing yet.</li>`;
   $("#pOpen").checked=S.settings.openSignup!=="no";
   $("#pOpenNote").textContent=S.settings.openSignup!=="no"?"New people sign themselves up with their name and phone code.":"Only people you add below can sign in.";
   const list=S.people.slice().sort((a,b)=>(a.status===b.status?a.name.localeCompare(b.name):a.status==="removed"?1:-1));
-  $("#pList").innerHTML=list.map(p=>{const self=S.me&&p.id===S.me.id;return `<li class="${p.status==="removed"?"gone":""}"><span class="who"><b>${esc(p.name)}${self?" (you)":""}</b><small>Code ${esc(p.last4||"")} · ${p.role==="admin"?"Admin":"Member"} · ${plural(p.recipes||0,"recipe")}${p.status==="removed"?" · removed":""}</small></span>${self?"":`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-role="${esc(p.id)}" data-v="${p.role==="admin"?"member":"admin"}">${p.role==="admin"?"Make member":"Make admin"}</button><button class="btn ${p.status==="removed"?"ghost":"warn"} sm" data-status="${esc(p.id)}" data-v="${p.status==="removed"?"active":"removed"}">${p.status==="removed"?"Let back in":"Remove"}</button></span>`}</li>`}).join("")||`<li>No one yet.</li>`;
+  $("#pList").innerHTML=list.map(p=>{const self=S.me&&p.id===S.me.id;return `<li class="${p.status==="removed"?"gone":""}"><span class="who"><b>${esc(p.name)}${self?" (you)":""}</b><small>Code ${esc(p.last4||"")} · ${p.role==="admin"?"Admin":"Member"} · ${plural(p.recipes||0,"recipe")}${p.lastSeen?" · last here "+esc(when(p.lastSeen)):""}${p.status==="removed"?" · removed":""}</small></span>${self?"":`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-role="${esc(p.id)}" data-v="${p.role==="admin"?"member":"admin"}">${p.role==="admin"?"Make member":"Make admin"}</button><button class="btn ${p.status==="removed"?"ghost":"warn"} sm" data-status="${esc(p.id)}" data-v="${p.status==="removed"?"active":"removed"}">${p.status==="removed"?"Let back in":"Remove"}</button></span>`}</li>`}).join("")||`<li>No one yet.</li>`;
 }
 $("#peopleBtn").onclick=()=>{renderPeople();$("#pMsg").textContent="";show("#people")};
 $("#pClose").onclick=hideOv;
