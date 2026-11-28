@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><base target="_top">
+<title>Odegaard Family</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Odegaard"><meta name="theme-color" content="#c8402a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--card:#fff;--soft:#f6f1ec;--ink:#2b1e17;--mut:#76655b;--line:#eadfd6;--red:#c8402a;--redt:#b23722;--mus:#f2b134;--focus:#1d5fd0}
+@media(prefers-color-scheme:dark){:root{--bg:#17110f;--card:#231a17;--soft:#2b211d;--ink:#f3ebe6;--mut:#b9a89e;--line:#3a2d28;--red:#9e3220;--redt:#ff8a72;--focus:#8db4ff}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body.locked{overflow:hidden}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.top{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + clamp(18px,4vw,40px)) max(5vw,16px) 0}
+.top-in{max-width:1240px;margin:0 auto;display:flex;gap:12px 16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:clamp(34px,6vw,52px)}
+.top p{margin:6px 0 0;opacity:.92}
+.acct{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.link{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:disabled{opacity:.6;cursor:default}
+.add{background:var(--mus);color:#2b1e17}
+.pri{background:var(--red);color:#fff}
+.ghost{background:var(--soft);color:var(--ink)}
+.warn{background:transparent;color:var(--redt);border:2px solid currentColor}
+.sm{min-height:36px;padding:0 12px;font-size:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:20px auto 0;scrollbar-width:none;padding-top:4px;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:rgba(255,255,255,.16);color:#fff;padding:10px 16px 12px;border-radius:12px 12px 0 0;font-weight:600;cursor:pointer;min-height:44px;white-space:nowrap}
+.tab small{opacity:.75;margin-left:7px;font-weight:500}
+.tab.empty{opacity:.6}
+.tab[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;padding:18px 0 6px;align-items:flex-end}
+.bar label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.bar .q{flex:1 1 240px}
+input[type=search],input[type=text],input[type=tel],select,textarea{min-height:44px;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);width:100%;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+.note{margin:8px 0 0;font-size:14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px;padding:12px 0 110px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 12px 26px -20px rgba(60,30,10,.6);transition:transform .15s;cursor:pointer;text-align:left;padding:0;width:100%}
+.card:hover{transform:translateY(-3px)}
+.ph{aspect-ratio:4/3;background:var(--c);display:grid;place-items:center;position:relative;overflow:hidden;width:100%}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph span{font:700 64px/1 Fraunces,Georgia,serif;color:rgba(255,255,255,.92)}
+.cb{padding:12px 14px 16px;display:flex;flex-direction:column;gap:4px;width:100%}
+.cat{font-size:13px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:7px}
+.cat::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.card h3{font-size:20px}
+.by{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.by b{color:var(--ink);font-weight:600}
+.meta{font-size:13px;color:var(--mut);margin:0}
+.state{padding:48px 0 24px;text-align:center;color:var(--mut);max-width:520px;margin:0 auto}
+.state h2{color:var(--ink);font-size:32px;margin-bottom:8px}
+.state .btn{margin-top:14px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 10px 24px -8px rgba(0,0,0,.45);display:none;z-index:5}
+@media(max-width:600px){.fab{display:inline-flex}.top .add{display:none}}
+.ov{position:fixed;inset:0;background:rgba(20,10,5,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:10;padding:4vh 16px}
+.sheet{background:var(--bg);width:100%;max-width:780px;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);overflow:hidden}
+@media(max-width:600px){.ov{padding:0}.sheet{border-radius:0;min-height:100%}}
+.sh-top{position:sticky;top:0;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1;flex-wrap:wrap}
+.sh-top div{display:flex;gap:8px;flex-wrap:wrap}
+.sh-body{padding:22px clamp(16px,4vw,32px) calc(36px + env(safe-area-inset-bottom))}
+.sh-body h2{font-size:clamp(30px,5vw,44px);margin:6px 0 4px}
+.hand{font:600 26px/1.2 Caveat,cursive;color:var(--redt);margin:4px 0}
+.kv{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.kv span{background:var(--soft);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 18px;-webkit-overflow-scrolling:touch}
+.gal a{flex:0 0 min(88%,560px);scroll-snap-align:start;border-radius:14px;overflow:hidden;background:var(--soft)}
+.gal a:only-child{flex-basis:100%}
+.gal img{display:block;width:100%;max-height:560px;object-fit:contain}
+.docs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.docs a{white-space:normal;text-align:left}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 32px}
+.sh-body h3{font-size:22px;margin:14px 0 8px}
+.ing{list-style:none;padding:0;margin:0}
+.ing label{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer;align-items:flex-start}
+.ing input{width:20px;height:20px;margin-top:2px;accent-color:var(--red);flex:none}
+.ing input:checked+span{text-decoration:line-through;color:var(--mut)}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:3px 0 16px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--mus);color:#2b1e17;font-weight:700;display:grid;place-items:center;font-size:15px}
+.notes p{white-space:pre-wrap;margin:0;background:var(--soft);padding:14px 16px;border-radius:14px}
+.form{display:grid;gap:14px}
+.form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.form label small{font-weight:400;color:var(--mut)}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:18px;background:var(--soft)}
+.drop.over{border-color:var(--red)}
+.drop p{margin:0 0 10px;color:var(--mut);font-size:15px}
+.files{display:flex;flex-wrap:wrap;gap:10px}
+.files:not(:empty){margin-top:12px}
+.fi{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;text-align:center;padding:4px;word-break:break-word}
+.fi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fi button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:18px;line-height:1}
+.msg{color:var(--redt);font-weight:600;margin:0;min-height:1.2em}
+.msg.ok{color:var(--mut);font-weight:500}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:20;max-width:90vw}
+.login{min-height:100vh;background:var(--red);display:grid;place-items:center;padding:24px 16px}
+.lcard{background:var(--bg);border-radius:22px;padding:28px clamp(20px,5vw,36px);width:100%;max-width:420px;box-shadow:0 30px 60px -24px rgba(0,0,0,.5)}
+.lcard h1{font-size:36px;margin-bottom:6px}
+.lcard p{color:var(--mut);margin:0 0 18px}
+.lcard .btn{width:100%;margin-top:6px}
+.code{letter-spacing:.4em;font-size:22px!important;text-align:center}
+.plist{list-style:none;padding:0;margin:0}
+.plist li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.plist .who{display:flex;flex-direction:column}
+.plist .who small{color:var(--mut)}
+.plist li.gone .who{opacity:.55}
+.switch{display:flex!important;flex-direction:row!important;gap:12px;align-items:center;background:var(--soft);padding:14px 16px;border-radius:14px}
+.switch input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.seg{display:inline-flex;background:rgba(0,0,0,.18);border-radius:999px;padding:4px;margin-top:12px}
+.seg button{border:0;background:none;color:#fff;font-weight:700;min-height:40px;padding:0 18px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#2b1e17}
+.hd{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:20px 0 4px}
+.hd h2{font-size:clamp(26px,4.5vw,36px)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 0 8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.who-h{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0 8px}
+.who-h h3{font-size:22px}
+.who-h small{color:var(--mut);font:500 14px Figtree,sans-serif;margin-left:6px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+@media(min-width:700px){.pg{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}}
+.pt{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--soft);border-radius:8px;overflow:hidden;cursor:pointer}
+.pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pt i{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.3);display:none;place-items:center;color:#fff;font:700 15px/1 Figtree,sans-serif}
+.selmode .pt i{display:grid}
+.pt b{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;border-radius:999px;padding:2px 9px;font:700 12px/1.6 Figtree,sans-serif}
+.pt.v{background:#3a2d28}.pt.v::before{content:attr(data-n);position:absolute;inset:8px 8px 30px;color:#fff;font-size:12px;overflow:hidden;word-break:break-word;text-align:left}
+.pt.on{outline:4px solid var(--mus);outline-offset:-4px}
+.pt.on i{background:var(--mus);color:#2b1e17}
+.pt.on i::after{content:"\2713"}
+.selbar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));z-index:6}
+.selbar div{display:flex;gap:8px}
+#evBody{padding-bottom:120px}
+.lb{background:rgba(10,6,4,.94);padding:0;align-items:stretch}
+.lbx{display:flex;flex-direction:column;width:100%;min-height:100%;color:#fff}
+.lb-top{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+.lb-top div{display:flex;gap:8px}
+.lb-img{flex:1;display:grid;place-items:center;min-height:50vh;padding:0 4px}
+.lb-img img{max-width:100%;max-height:76vh;object-fit:contain}
+.lb-bot{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+.lb-bot p{margin:0;text-align:center;font-size:14px;flex:1;word-break:break-word}
+.dll{display:grid;gap:10px;margin:14px 0}
+.dll a{white-space:normal;text-align:center;padding:10px 18px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style></head><body>
+
+<section class="login" id="login" hidden>
+  <form class="lcard form" id="lform" novalidate>
+    <h1>Odegaard Family</h1>
+    <p>Sign in with your name and the last 4 digits of your phone number. First time here? The same thing signs you up. Inside: family recipes and event photos.</p>
+    <label>Your name<input type="text" id="lName" autocomplete="name" placeholder="First and last name" maxlength="60"></label>
+    <label>Last 4 of your phone<input type="tel" id="lCode" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"></label>
+    <p class="msg" id="lMsg"></p>
+    <button class="btn pri" id="lGo" type="submit">Come on in</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+<header class="top">
+  <div class="top-in">
+    <div><h1 id="ttl">Odegaard Family</h1><div class="seg"><button id="secR" aria-pressed="true">Recipes</button><button id="secP" aria-pressed="false">Photos</button></div><p id="count">Opening the recipe box…</p></div>
+    <div class="acct"><button class="link" id="peopleBtn" hidden>People</button><button class="link" id="outBtn">Sign out</button><button class="btn add" id="addTop">+ Share a recipe</button></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Categories"></nav>
+</header>
+<main class="wrap" id="recipesMain">
+  <div class="bar">
+    <label class="q">Search<input type="search" id="q" placeholder="Name, ingredient or cook" autocomplete="off"></label>
+    <label>Shared by<select id="who"><option value="all">Everyone</option></select></label>
+    <label>Sort<select id="sort"><option value="new">Newest first</option><option value="az">A to Z</option></select></label>
+  </div>
+  <div class="state" id="state" hidden></div>
+  <div class="grid" id="grid"></div>
+</main>
+<main class="wrap" id="photosMain" hidden>
+  <section id="evList">
+    <div class="hd"><h2>Events</h2><button class="btn pri" id="evNew">+ New event</button></div>
+    <div class="state" id="evState" hidden></div>
+    <div class="grid" id="evGrid"></div>
+  </section>
+  <section id="evView" hidden>
+    <div class="hd"><button class="btn ghost" id="evBack">‹ All events</button><button class="btn ghost" id="evEditBtn" hidden>Edit event</button></div>
+    <h2 id="evName" style="font-size:clamp(30px,5vw,44px)"></h2>
+    <p class="note" id="evSub" style="margin-top:4px"></p>
+    <div class="acts">
+      <label class="btn pri" style="flex-direction:row">Add photos or videos<input type="file" id="phPick" accept="image/jpeg,image/png,image/heic,image/heif,image/webp,image/gif,video/mp4,video/quicktime,video/x-m4v,video/webm,.jpg,.jpeg,.png,.heic,.mp4,.mov,.m4v" multiple hidden></label>
+      <button class="btn ghost" id="selBtn">Select photos</button>
+      <button class="btn ghost" id="dlShown">Download all</button>
+    </div>
+    <p class="msg ok" id="phMsg"></p>
+    <div class="chips" id="chips"></div>
+    <div id="evBody"></div>
+  </section>
+</main>
+<div class="selbar" id="selbar" hidden><b id="selN">0 selected</b><div><button class="btn ghost sm" id="selCancel">Cancel</button><button class="btn add sm" id="selDl">Download</button></div></div>
+<button class="btn add fab" id="fab">+ Add recipe</button>
+</div>
+
+<div class="ov" id="view" hidden role="dialog" aria-modal="true" aria-label="Recipe">
+  <div class="sheet">
+    <div class="sh-top"><button class="btn ghost" id="vClose">Close</button><div><button class="btn ghost" id="vCopy">Copy</button><button class="btn ghost" id="vEdit">Edit</button><button class="btn warn" id="vDel">Delete</button></div></div>
+    <div class="sh-body" id="vBody"></div>
+  </div>
+</div>
+
+<div class="ov" id="edit" hidden role="dialog" aria-modal="true" aria-labelledby="eTitle">
+  <div class="sheet">
+    <div class="sh-top"><button class="btn ghost" id="eClose" type="button">Cancel</button><strong id="eTitle">Share a recipe</strong></div>
+    <form class="sh-body form" id="form" novalidate>
+      <div class="drop" id="uploadBox">
+        <p>Have a photo of the recipe card, a cookbook page or a PDF? Attach it. You can also type the recipe in below, or do both.</p>
+        <label class="btn pri" style="flex-direction:row;display:inline-flex">Add photos or files<input type="file" id="pick" accept="image/jpeg,image/png,image/heic,image/heif,image/webp,image/gif,application/pdf,text/plain,.jpg,.jpeg,.png,.heic,.pdf,.txt" multiple hidden></label>
+        <div class="files" id="files"></div>
+        <p class="msg" id="upMsg" style="margin-top:10px"></p>
+      </div>
+      <label>Recipe name<input type="text" id="fTitle" maxlength="140" placeholder="Grandma's sour cream rhubarb bars"></label>
+      <div class="row2">
+        <label>Category<select id="fCat"><option value="">Choose one</option></select></label>
+        <label>Whose recipe is it? <small>optional</small><input type="text" id="fFrom" maxlength="80" placeholder="Aunt Carol"></label>
+      </div>
+      <div class="row2">
+        <label>Time <small>optional</small><input type="text" id="fTime" maxlength="40" placeholder="1 hr 15 min"></label>
+        <label>Serves <small>optional</small><input type="text" id="fServ" maxlength="40" placeholder="8"></label>
+      </div>
+      <label>Ingredients <small>one per line</small><textarea id="fIng" placeholder="2 cups flour&#10;1 tsp salt&#10;1 cup sour cream"></textarea></label>
+      <label>Directions <small>one step per line</small><textarea id="fSteps" placeholder="Heat oven to 350°F.&#10;Mix the dry ingredients.&#10;Bake 30 to 35 minutes."></textarea></label>
+      <label>Notes <small>optional</small><textarea id="fNotes" style="min-height:80px" placeholder="Doubles well for a 9x13."></textarea></label>
+      <p class="msg" id="fMsg"></p>
+      <button class="btn pri" id="fSave" type="submit">Save recipe</button>
+    </form>
+  </div>
+</div>
+
+<div class="ov" id="people" hidden role="dialog" aria-modal="true" aria-label="People">
+  <div class="sheet">
+    <div class="sh-top"><button class="btn ghost" id="pClose">Close</button><strong>People</strong></div>
+    <div class="sh-body form">
+      <label class="switch"><input type="checkbox" id="pOpen"><span>Anyone with the link can sign up<br><small id="pOpenNote"></small></span></label>
+      <h3>Add someone</h3>
+      <form class="row2" id="pAdd" novalidate><input type="text" id="pName" placeholder="Name" maxlength="60"><input type="tel" id="pCode" inputmode="numeric" maxlength="4" placeholder="Last 4 of phone"><button class="btn pri" type="submit">Add</button></form>
+      <p class="msg" id="pMsg"></p>
+      <h3>Everyone signed up</h3>
+      <ul class="plist" id="pList"></ul>
+    </div>
+  </div>
+</div>
+<div class="ov" id="evEdit" hidden role="dialog" aria-modal="true" aria-labelledby="evEditT">
+  <div class="sheet">
+    <div class="sh-top"><button class="btn ghost" id="evEditClose" type="button">Cancel</button><strong id="evEditT">New event</strong></div>
+    <form class="sh-body form" id="evForm" novalidate>
+      <label>Event name<input type="text" id="evFName" maxlength="80" placeholder="Thanksgiving 2026"></label>
+      <label>Date <small>optional · just type the numbers, like 11262026</small><input type="text" id="evFDate" inputmode="numeric" placeholder="MM/DD/YYYY" maxlength="10" autocomplete="off"></label>
+      <p class="msg" id="evFMsg"></p>
+      <button class="btn pri" id="evFSave" type="submit">Save event</button>
+      <button class="btn warn" id="evFDel" type="button" hidden>Delete event and its photos</button>
+    </form>
+  </div>
+</div>
+
+<div class="ov lb" id="light" hidden role="dialog" aria-modal="true" aria-label="Photo">
+  <div class="lbx">
+    <div class="lb-top"><button class="btn ghost" id="lbClose">Close</button><div><button class="btn warn" id="lbDel" style="color:#ff9d88">Delete</button><a class="btn ghost" id="lbPlay" target="_blank" rel="noopener" hidden>Play video</a><a class="btn add" id="lbDl" target="_blank" rel="noopener">Download</a></div></div>
+    <div class="lb-img"><img id="lbImg" alt="" referrerpolicy="no-referrer"></div>
+    <div class="lb-bot"><button class="btn ghost" id="lbPrev" aria-label="Previous photo">‹</button><p id="lbCap"></p><button class="btn ghost" id="lbNext" aria-label="Next photo">›</button></div>
+  </div>
+</div>
+
+<div class="ov" id="dl" hidden role="dialog" aria-modal="true" aria-labelledby="dlT">
+  <div class="sheet">
+    <div class="sh-top"><button class="btn ghost" id="dlClose">Close</button><strong id="dlT">Download</strong></div>
+    <div class="sh-body">
+      <p class="msg ok" id="dlMsg"></p>
+      <div class="dll" id="dlLinks"></div>
+      <p class="note">Videos download one at a time. Several photos come as a zip file. On an iPhone it saves to the Files app; tap it there to unzip. To put one photo straight into your camera roll, open the photo and press and hold on it.</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+const CATS=[["breakfast","Breakfast","#e9a521"],["apps","Appetizers & Snacks","#e07a3f"],["soups","Soups & Salads","#5f8f4e"],["mains","Main Dishes","#c8402a"],["sides","Sides","#c98a4b"],["breads","Breads","#a9773f"],["desserts","Desserts & Baking","#d95f86"],["drinks","Drinks","#3f8fb0"],["preserves","Canning & Preserves","#9c3d54"],["other","Other","#7d7068"]];
+const S={sec:"recipes",events:[],photos:[],ev:null,pf:{},sel:{},selMode:false,shown:[],evKey:"",lbId:null,evEditing:null,token:null,me:null,list:[],names:{},people:[],settings:{},loaded:false,cat:"all",who:"all",q:"",sort:"new",edit:null,files:[],blobs:{},busy:0,openId:null,viewKey:""};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const str=v=>typeof v==="string"?v:typeof v==="number"?String(v):"";
+const cat=k=>CATS.find(c=>c[0]===k)||CATS[CATS.length-1];
+const okId=s=>typeof s==="string"&&/^[A-Za-z0-9_-]{6,120}$/.test(s);
+const arr=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x):[];
+const filesOf=r=>Array.isArray(r.files)?r.files.filter(f=>f&&okId(f.id)):[];
+const isImg=f=>String(f.type||"").indexOf("image/")===0;
+const thumb=(id,w)=>okId(id)?"https:/"+"/drive.google.com/thumbnail?id="+id+"&sz=w"+w:"";
+const openUrl=id=>okId(id)?"https:/"+"/drive.google.com/file/d/"+id+"/view":"";
+const nm=id=>S.names[id]||"Someone";
+const isAdmin=()=>S.me&&S.me.role==="admin";
+const canChange=r=>S.me&&(r.authorId===S.me.id||isAdmin());
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let tt;const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)};
+const errMsg=e=>String((e&&e.message)||e||"Something went wrong.").replace(/^(Exception|Error):\s{0,}/,"");
+const API="https:/"+"/script.google.com/macros/s/AKfycbxdWhum5znujFPvZaPSLpkDh40rgn9fbEp06EwU3EWUKi-OQoy6-4iPgNZac-Zay8_K-g/exec";
+const inGoogle=!!(window.google&&google.script&&google.script.run);
+const run=(fn,...a)=>inGoogle?new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a)):
+  fetch(API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args:a})})
+    .then(r=>r.json(),()=>{throw new Error("Can't reach the app. Check your connection and try again.")})
+    .then(j=>{if(!j||!j.ok)throw new Error((j&&j.error)||"Something went wrong.");return j.result});
+async function call(fn,...a){try{return await run(fn,S.token,...a)}catch(e){if(errMsg(e).indexOf("SIGNIN")>=0){signOut();throw new Error("Please sign in again.")}throw e}}
+
+$("#fCat").innerHTML+=CATS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
+
+function showLogin(msg){$("#selbar").hidden=true;$("#app").hidden=true;$("#login").hidden=false;$("#lMsg").textContent=msg||"";document.querySelectorAll(".ov").forEach(o=>o.hidden=true);document.body.classList.remove("locked")}
+function signOut(){S.token=null;S.me=null;S.loaded=false;S.ev=null;S.pf={};S.sel={};S.selMode=false;S.evKey="";LS.del("rb_token");showLogin()}
+$("#lCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
+$("#lform").addEventListener("submit",async e=>{
+  e.preventDefault();const b=$("#lGo"),m=$("#lMsg");m.textContent="";
+  const name=$("#lName").value.trim(),code=$("#lCode").value.trim();
+  if(name.length<2){m.textContent="Enter your name.";return}
+  if(!/^\d{4}$/.test(code)){m.textContent="Enter the last 4 digits of your phone number.";return}
+  b.disabled=true;b.textContent="Opening…";
+  try{const r=await run("login",name,code);S.token=r.token;S.me=r.me;LS.set("rb_token",r.token);LS.set("rb_name",name);$("#lCode").value="";startApp()}
+  catch(err){m.textContent=errMsg(err)}
+  b.disabled=false;b.textContent="Come on in";
+});
+$("#outBtn").onclick=signOut;
+
+async function load(){
+  const d=await call("getAll");
+  S.me=d.me;S.names=d.names||{};S.list=Array.isArray(d.recipes)?d.recipes:[];S.people=d.people||[];S.settings=d.settings||{};S.events=Array.isArray(d.events)?d.events:[];S.photos=Array.isArray(d.photos)?d.photos:[];S.loaded=true;
+  render();renderPhotos();syncView();if(!$("#people").hidden)renderPeople();
+}
+function startApp(){
+  $("#login").hidden=true;$("#app").hidden=false;S.loaded=false;renderSec();
+  load().catch(e=>{if(S.token){S.loaded=true;render();state(`<p>Couldn't load the recipes. ${esc(errMsg(e))}</p><button class="btn ghost" data-retry>Try again</button>`)}});
+}
+setInterval(()=>{if(S.token&&document.visibilityState==="visible"&&$("#edit").hidden&&!S.up)load().catch(()=>{})},60000);
+document.addEventListener("visibilitychange",()=>{if(S.token&&document.visibilityState==="visible"&&$("#edit").hidden)load().catch(()=>{})});
+
+function state(html){const s=$("#state");s.innerHTML=html;s.hidden=!html}
+function base(){const q=S.q.trim().toLowerCase();return S.list.filter(r=>(S.who==="all"||r.authorId===S.who)&&(!q||[str(r.title),str(r.from),arr(r.ingredients).join(" "),str(r.notes),nm(r.authorId),cat(r.category)[1]].join(" ").toLowerCase().indexOf(q)>=0))}
+function render(){
+  $("#peopleBtn").hidden=!isAdmin();
+  const ppl={};S.list.forEach(r=>{if(r.authorId)ppl[r.authorId]=(ppl[r.authorId]||0)+1});
+  if(S.who!=="all"&&!ppl[S.who])S.who="all";
+  const me=S.me&&S.me.id;
+  const ids=Object.keys(ppl).sort((a,b)=>a===me?-1:b===me?1:nm(a).localeCompare(nm(b)));
+  $("#who").innerHTML=`<option value="all">Everyone</option>`+ids.map(id=>`<option value="${esc(id)}"${S.who===id?" selected":""}>${esc(nm(id))}${id===me?" (me)":""} (${ppl[id]})</option>`).join("");
+  const b=base(),counts={};b.forEach(r=>{const k=cat(r.category)[0];counts[k]=(counts[k]||0)+1});
+  $("#tabs").innerHTML=[["all","All recipes"]].concat(CATS).map(([k,n])=>{const c=k==="all"?b.length:(counts[k]||0);return `<button class="tab${c?"":" empty"}" data-cat="${k}" aria-pressed="${S.cat===k}">${esc(n)}<small>${c}</small></button>`}).join("");
+  if(S.sec==="recipes")$("#count").textContent=S.loaded?`${plural(S.list.length,"recipe")} from ${plural(ids.length,"cook")} · signed in as ${S.me?S.me.name:""}`:"Opening the recipe box…";
+  const g=$("#grid");
+  if(!S.loaded){g.innerHTML="";state("");return}
+  if(!S.list.length){g.innerHTML="";state(`<h2>The box is empty</h2><p>Be the first to share one. Type it in, or snap a photo of the recipe card and attach it.</p><button class="btn pri" data-add>Share the first recipe</button>`);return}
+  let v=b.filter(r=>S.cat==="all"||cat(r.category)[0]===S.cat);
+  if(S.sort==="az")v=v.slice().sort((x,y)=>str(x.title).localeCompare(str(y.title)));
+  if(!v.length){g.innerHTML="";state(`<p>No recipes match those filters.</p><button class="btn ghost" data-clear>Show all recipes</button>`);return}
+  state("");
+  g.innerHTML=v.map(card).join("");
+}
+function card(r){
+  const c=cat(r.category),fs=filesOf(r),imgs=fs.filter(isImg),img=imgs[0],docs=fs.length-imgs.length;
+  const meta=[str(r.time),str(r.servings)&&"Serves "+str(r.servings),imgs.length&&plural(imgs.length,"photo"),docs&&plural(docs,"file")].filter(Boolean);
+  const t=str(r.title)||"Untitled";
+  return `<button class="card" data-open="${esc(r.id)}" style="--c:${c[2]}"><div class="ph"><span aria-hidden="true">${esc(t.trim().charAt(0).toUpperCase())}</span>${img?`<img src="${esc(thumb(img.id,600))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}</div><div class="cb"><span class="cat">${esc(c[1])}</span><h3>${esc(t)}</h3><p class="by">Shared by <b>${esc(nm(r.authorId))}</b></p>${meta.length?`<p class="meta">${esc(meta.join(" · "))}</p>`:""}</div></button>`;
+}
+
+function show(sel){document.querySelectorAll(".ov").forEach(o=>o.hidden=o!==$(sel));document.body.classList.add("locked");$(sel).scrollTop=0}
+function hideOv(){document.querySelectorAll(".ov").forEach(o=>o.hidden=true);document.body.classList.remove("locked");S.openId=null;S.viewKey="";S.lbId=null}
+
+function openView(id){
+  const r=S.list.find(x=>x.id===id);if(!r)return;
+  S.openId=id;S.viewKey=JSON.stringify(r)+nm(r.authorId);
+  const c=cat(r.category),fs=filesOf(r),imgs=fs.filter(isImg),docs=fs.filter(f=>!isImg(f)),ing=arr(r.ingredients),st=arr(r.steps);
+  const when=r.createdAt?new Date(r.createdAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+  $("#vBody").innerHTML=`<span class="cat" style="--c:${c[2]}">${esc(c[1])}</span><h2>${esc(str(r.title)||"Untitled")}</h2>
+  ${str(r.from)?`<p class="hand">From the kitchen of ${esc(r.from)}</p>`:""}
+  <p class="by">Shared by <b>${esc(nm(r.authorId))}</b>${when?" on "+esc(when):""}</p>
+  ${str(r.time)||str(r.servings)?`<div class="kv">${str(r.time)?`<span>Time: <b>${esc(r.time)}</b></span>`:""}${str(r.servings)?`<span>Serves: <b>${esc(r.servings)}</b></span>`:""}</div>`:`<div style="height:14px"></div>`}
+  ${imgs.length?`<div class="gal">${imgs.map(f=>`<a href="${esc(openUrl(f.id))}" target="_blank" rel="noopener"><img src="${esc(thumb(f.id,1600))}" alt="${esc(f.name||"Recipe photo")}" referrerpolicy="no-referrer"></a>`).join("")}</div>`:""}
+  ${docs.length?`<div class="docs">${docs.map(f=>`<a class="btn ghost" href="${esc(openUrl(f.id))}" target="_blank" rel="noopener">Open ${f.type==="application/pdf"?"PDF":"file"}: ${esc(f.name||"attachment")}</a>`).join("")}</div>`:""}
+  ${ing.length||st.length?`<div class="cols">${ing.length?`<section><h3>Ingredients</h3><ul class="ing">${ing.map(x=>`<li><label><input type="checkbox"><span>${esc(x)}</span></label></li>`).join("")}</ul></section>`:""}${st.length?`<section><h3>Directions</h3><ol class="steps">${st.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section>`:""}</div>`:""}
+  ${str(r.notes)?`<section class="notes"><h3>Notes</h3><p>${esc(r.notes)}</p></section>`:""}
+  ${!ing.length&&!st.length&&!fs.length?`<p class="meta">No details added yet.</p>`:""}`;
+  const ch=canChange(r);$("#vEdit").hidden=!ch;$("#vDel").hidden=!ch;
+  const d=$("#vDel");d.dataset.arm="";d.textContent="Delete";
+  if($("#view").hidden)show("#view");
+}
+function syncView(){
+  if(!S.openId||$("#view").hidden)return;
+  const r=S.list.find(x=>x.id===S.openId);
+  if(!r){hideOv();return}
+  if(JSON.stringify(r)+nm(r.authorId)!==S.viewKey)openView(S.openId);
+}
+function asText(r){const ing=arr(r.ingredients),st=arr(r.steps);return [str(r.title),str(r.from)&&"From the kitchen of "+r.from,[str(r.time)&&"Time: "+r.time,str(r.servings)&&"Serves: "+r.servings].filter(Boolean).join(" | "),ing.length&&"\nIngredients\n"+ing.map(x=>"- "+x).join("\n"),st.length&&"\nDirections\n"+st.map((x,i)=>(i+1)+". "+x).join("\n"),str(r.notes)&&"\nNotes\n"+r.notes,"\nShared by "+nm(r.authorId)].filter(Boolean).join("\n")}
+
+function openEdit(r){
+  S.edit=r||null;S.files=r?filesOf(r).map(f=>({id:f.id,type:str(f.type),name:str(f.name)})):[];
+  $("#form").reset();
+  $("#eTitle").textContent=r?"Edit recipe":"Share a recipe";
+  $("#fTitle").value=r?str(r.title):"";$("#fCat").value=r?cat(r.category)[0]:(S.cat!=="all"?S.cat:"");
+  $("#fFrom").value=r?str(r.from):"";$("#fTime").value=r?str(r.time):"";$("#fServ").value=r?str(r.servings):"";
+  $("#fIng").value=r?arr(r.ingredients).join("\n"):"";$("#fSteps").value=r?arr(r.steps).join("\n"):"";$("#fNotes").value=r?str(r.notes):"";
+  $("#fMsg").textContent="";$("#upMsg").textContent="";
+  renderFiles();show("#edit");
+}
+function renderFiles(){
+  $("#files").innerHTML=S.files.map((f,i)=>`<div class="fi">${isImg(f)?`<img src="${esc(S.blobs[f.id]||thumb(f.id,300))}" alt="" referrerpolicy="no-referrer">`:`<span>${f.type==="application/pdf"?"PDF":"Text"}<br>${esc((f.name||"").slice(0,30))}</span>`}<button type="button" data-rm="${i}" aria-label="Remove attachment">×</button></div>`).join("")+(S.busy?`<div class="fi"><span>Uploading…</span></div>`:"");
+}
+async function shrink(file){
+  try{
+    let w,h,src;
+    if(window.createImageBitmap){src=await createImageBitmap(file);w=src.width;h=src.height}
+    else{src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});w=src.naturalWidth;h=src.naturalHeight}
+    const k=Math.min(1,1800/Math.max(w,h));
+    if(k===1&&file.size<2.5e6&&!/hei[cf]/.test(file.type))return file;
+    const c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+    return await new Promise(res=>c.toBlob(b=>res(b||file),"image/jpeg",.86));
+  }catch(e){return file}
+}
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=rej;r.readAsDataURL(blob)});
+async function addFiles(list){
+  const msg=$("#upMsg");msg.textContent="";
+  for(const file of list){
+    const n=(file.name||"file").toLowerCase();let type=(file.type||"").split(";")[0];
+    if(!type)type=/\.pdf$/.test(n)?"application/pdf":/\.txt$/.test(n)?"text/plain":/\.jpe?g$/.test(n)?"image/jpeg":/\.png$/.test(n)?"image/png":/\.hei[cf]$/.test(n)?"image/heic":"";
+    if(!(/^image\/(png|jpeg|gif|webp|heic|heif)$/.test(type)||type==="application/pdf"||type==="text/plain")){msg.textContent=`${file.name} can't be attached. Use a photo, a PDF or a text file. For a Word file, save it as a PDF first.`;continue}
+    if(file.size>40e6){msg.textContent=`${file.name} is too big.`;continue}
+    S.busy++;renderFiles();
+    try{
+      let b=file,t=type;
+      if(/^image\/(jpeg|png|webp|heic|heif)$/.test(type)){const s=await shrink(file);if(s!==file){b=s;t="image/jpeg"}else if(/hei[cf]/.test(type))throw new Error(`${file.name} is a photo format this phone can't convert. Try taking a screenshot of it instead.`)}
+      if(b.size>15e6)throw new Error(`${file.name} is too big (15 MB limit).`);
+      const res=await call("uploadFile",file.name||"recipe file",t,await b64(b));
+      if(res&&okId(res.id)){S.files.push(res);if(String(t).indexOf("image/")===0){try{S.blobs[res.id]=URL.createObjectURL(b)}catch(e){}}}
+    }catch(e){msg.textContent=errMsg(e)}
+    S.busy--;renderFiles();
+  }
+}
+const lines=(s,steps)=>s.split(/\n+/).map(x=>x.replace(steps?/^\s*(?:[-*•]|step\s*\d+[:.)]?|\d+\s*[.):])\s{0,}/i:/^\s{0,}[-*•]\s{0,}/,"").trim()).filter(Boolean);
+async function save(e){
+  e.preventDefault();const msg=$("#fMsg");msg.textContent="";
+  if(S.busy){msg.textContent="Wait for the upload to finish.";return}
+  const data={id:S.edit?S.edit.id:"",title:$("#fTitle").value.trim(),category:$("#fCat").value,from:$("#fFrom").value.trim(),time:$("#fTime").value.trim(),servings:$("#fServ").value.trim(),ingredients:lines($("#fIng").value,false),steps:lines($("#fSteps").value,true),notes:$("#fNotes").value.trim(),files:S.files};
+  if(!data.title){msg.textContent="Give the recipe a name.";$("#fTitle").focus();return}
+  if(!data.category){msg.textContent="Pick a category.";$("#fCat").focus();return}
+  if(!data.ingredients.length&&!data.steps.length&&!data.files.length){msg.textContent="Add the ingredients and directions, or attach a photo or file of the recipe.";return}
+  const btn=$("#fSave");btn.disabled=true;btn.textContent="Saving…";
+  try{const r=await call("saveRecipe",data);S.edit=null;hideOv();toast("Recipe saved");await load().catch(()=>{});if(r&&r.id)openView(r.id)}
+  catch(err){msg.textContent=errMsg(err)}
+  btn.disabled=false;btn.textContent="Save recipe";
+}
+
+function renderPeople(){
+  $("#pOpen").checked=S.settings.openSignup!=="no";
+  $("#pOpenNote").textContent=S.settings.openSignup!=="no"?"New people sign themselves up with their name and phone code.":"Only people you add below can sign in.";
+  const list=S.people.slice().sort((a,b)=>(a.status===b.status?a.name.localeCompare(b.name):a.status==="removed"?1:-1));
+  $("#pList").innerHTML=list.map(p=>{const self=S.me&&p.id===S.me.id;return `<li class="${p.status==="removed"?"gone":""}"><span class="who"><b>${esc(p.name)}${self?" (you)":""}</b><small>Code ${esc(p.last4||"")} · ${p.role==="admin"?"Admin":"Member"} · ${plural(p.recipes||0,"recipe")}${p.status==="removed"?" · removed":""}</small></span>${self?"":`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-role="${esc(p.id)}" data-v="${p.role==="admin"?"member":"admin"}">${p.role==="admin"?"Make member":"Make admin"}</button><button class="btn ${p.status==="removed"?"ghost":"warn"} sm" data-status="${esc(p.id)}" data-v="${p.status==="removed"?"active":"removed"}">${p.status==="removed"?"Let back in":"Remove"}</button></span>`}</li>`}).join("")||`<li>No one yet.</li>`;
+}
+$("#peopleBtn").onclick=()=>{renderPeople();$("#pMsg").textContent="";show("#people")};
+$("#pClose").onclick=hideOv;
+$("#pOpen").addEventListener("change",async e=>{const v=e.target.checked;try{await call("setSignup",v);S.settings.openSignup=v?"yes":"no";renderPeople()}catch(err){e.target.checked=!v;$("#pMsg").textContent=errMsg(err)}});
+$("#pCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
+$("#pAdd").addEventListener("submit",async e=>{e.preventDefault();const m=$("#pMsg");m.textContent="";try{await call("addPerson",$("#pName").value,$("#pCode").value);$("#pName").value="";$("#pCode").value="";toast("Added");await load()}catch(err){m.textContent=errMsg(err)}});
+$("#pList").addEventListener("click",async e=>{const b=e.target.closest("[data-role],[data-status]");if(!b)return;const m=$("#pMsg");m.textContent="";b.disabled=true;
+  try{if(b.dataset.role)await call("updatePerson",b.dataset.role,{role:b.dataset.v});else await call("updatePerson",b.dataset.status,{status:b.dataset.v});await load()}catch(err){m.textContent=errMsg(err);b.disabled=false}});
+
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){S.cat=b.dataset.cat;render()}});
+$("#who").addEventListener("change",e=>{S.who=e.target.value;render()});
+$("#sort").addEventListener("change",e=>{S.sort=e.target.value;render()});
+$("#q").addEventListener("input",e=>{S.q=e.target.value;render()});
+$("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openView(b.dataset.open)});
+$("#state").addEventListener("click",e=>{if(e.target.closest("[data-clear]")){S.cat="all";S.who="all";S.q="";$("#q").value="";render()}if(e.target.closest("[data-add]"))openEdit();if(e.target.closest("[data-retry]"))startApp()});
+$("#addTop").onclick=()=>openEdit();$("#fab").onclick=()=>openEdit();
+$("#vClose").onclick=hideOv;
+$("#vEdit").onclick=()=>{const r=S.list.find(x=>x.id===S.openId);if(r)openEdit(r)};
+$("#vCopy").onclick=async()=>{const r=S.list.find(x=>x.id===S.openId);if(!r)return;const t=asText(r);
+  try{await navigator.clipboard.writeText(t);toast("Recipe copied")}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Recipe copied")}catch(e2){toast("Couldn't copy on this device")}ta.remove()}};
+$("#vDel").onclick=async()=>{
+  const b=$("#vDel"),r=S.list.find(x=>x.id===S.openId);if(!r)return;
+  if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to delete";setTimeout(()=>{b.dataset.arm="";b.textContent="Delete"},4000);return}
+  b.disabled=true;
+  try{await call("deleteRecipe",r.id);hideOv();toast("Recipe deleted");await load()}catch(e){toast(errMsg(e))}
+  b.disabled=false;
+};
+$("#eClose").onclick=()=>{const id=S.edit&&S.edit.id;S.edit=null;hideOv();if(id)openView(id)};
+$("#form").addEventListener("submit",save);
+$("#pick").addEventListener("change",e=>{const f=Array.from(e.target.files||[]);e.target.value="";if(f.length)addFiles(f)});
+$("#files").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){S.files.splice(+b.dataset.rm,1);renderFiles()}});
+const drop=$("#uploadBox");
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over")});
+drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");const f=Array.from((e.dataTransfer&&e.dataTransfer.files)||[]);if(f.length)addFiles(f)});
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.closest(".ph,.pt"))t.remove()},true);
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#edit").hidden)$("#eClose").click();else hideOv()});
+
+function renderSec(){
+  const p=S.sec==="photos";
+  $("#recipesMain").hidden=p;$("#photosMain").hidden=!p;$("#tabs").hidden=p;$("#addTop").hidden=p;$("#fab").hidden=p;
+  $("#secR").setAttribute("aria-pressed",String(!p));$("#secP").setAttribute("aria-pressed",String(p));
+  if(!S.loaded)$("#count").textContent=p?"Opening the photo albums…":"Opening the recipe box…";
+  render();renderPhotos();
+}
+function setSec(s){S.sec=s;LS.set("rb_sec",s);exitSel();window.scrollTo(0,0);renderSec()}
+const big=(id)=>okId(id)?"https:/"+"/drive.google.com/uc?export=download&id="+id:"";
+const evDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}):""};
+const evPhotos=id=>S.photos.filter(p=>p.eventId===id).sort((a,b)=>a.createdAt-b.createdAt);
+function renderPhotos(){
+  if(S.sec!=="photos"){$("#selbar").hidden=true;return}
+  if(S.loaded)$("#count").textContent=`${plural(S.events.length,"event")} · ${plural(S.photos.length,"photo")} · signed in as ${S.me?S.me.name:""}`;
+  const ev=S.ev&&S.events.find(e=>e.id===S.ev);
+  if(S.ev&&!ev&&S.loaded){S.ev=null;exitSel()}
+  $("#evList").hidden=!!ev;$("#evView").hidden=!ev;
+  if(ev){renderEvent(ev);return}
+  const g=$("#evGrid"),st=$("#evState");
+  if(!S.loaded){g.innerHTML="";st.hidden=true;return}
+  if(!S.events.length){g.innerHTML="";st.hidden=false;st.innerHTML=`<h2>No events yet</h2><p>Make one for a get-together, like Thanksgiving 2026, and everyone can add their photos to it.</p>`;return}
+  st.hidden=true;
+  const list=S.events.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.createdAt-a.createdAt);
+  g.innerHTML=list.map(e=>{const ps=evPhotos(e.id),cover=ps[ps.length-1],ppl=new Set(ps.map(p=>p.uploaderId)).size;
+    return `<button class="card" data-ev="${esc(e.id)}" style="--c:#c98a4b"><div class="ph"><span aria-hidden="true">${esc((e.name||"?").trim().charAt(0).toUpperCase())}</span>${cover?`<img src="${esc(thumb(cover.id,600))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}</div><div class="cb"><h3>${esc(e.name)}</h3>${evDate(e.date)?`<p class="by">${esc(evDate(e.date))}</p>`:""}<p class="meta">${ps.length?`${plural(ps.length,"photo")} from ${plural(ppl,"person").replace("persons","people")}`:"No photos yet"}</p></div></button>`}).join("");
+}
+function renderEvent(ev,force){
+  const ps=evPhotos(ev.id),by={};ps.forEach(p=>{by[p.uploaderId]=(by[p.uploaderId]||0)+1});
+  Object.keys(S.pf).forEach(id=>{if(!by[id])delete S.pf[id]});
+  Object.keys(S.sel).forEach(id=>{if(!ps.some(p=>p.id===id))delete S.sel[id]});
+  const me=S.me&&S.me.id,ids=Object.keys(by).sort((a,b)=>a===me?-1:b===me?1:nm(a).localeCompare(nm(b)));
+  const f=Object.keys(S.pf),shownIds=f.length?ids.filter(id=>S.pf[id]):ids;
+  const shown=[];shownIds.forEach(id=>ps.forEach(p=>{if(p.uploaderId===id)shown.push(p)}));
+  S.shown=shown.map(p=>p.id);
+  $("#evName").textContent=ev.name;
+  $("#evSub").textContent=[evDate(ev.date),ps.length?`${plural(ps.length,"photo")} from ${plural(ids.length,"person").replace("persons","people")}`:"No photos yet",`started by ${nm(ev.createdBy)}`].filter(Boolean).join(" · ");
+  $("#evEditBtn").hidden=!(S.me&&(ev.createdBy===S.me.id||isAdmin()));
+  $("#selBtn").hidden=!ps.length;$("#dlShown").hidden=!ps.length;
+  $("#selBtn").textContent=S.selMode?"Done selecting":"Select photos";
+  $("#dlShown").textContent=f.length?`Download these (${shown.length})`:`Download all (${ps.length})`;
+  const key=JSON.stringify([ev.id,ps.map(p=>p.id),f,ids.map(nm)]);
+  if(key!==S.evKey||force){S.evKey=key;
+    $("#chips").innerHTML=ids.length>1?`<button class="chip" data-who="" aria-pressed="${!f.length}">Everyone (${ps.length})</button>`+ids.map(id=>`<button class="chip" data-who="${esc(id)}" aria-pressed="${!!S.pf[id]}">${esc(nm(id))}${id===me?" (me)":""} (${by[id]})</button>`).join(""):"";
+    $("#evBody").innerHTML=ps.length?shownIds.map(id=>`<div class="who-h"><h3>${esc(nm(id))}<small>${plural(by[id],"photo")}</small></h3><button class="btn ghost sm" data-dlwho="${esc(id)}">Download ${by[id]===1?"it":"all "+by[id]}</button></div><div class="pg">${ps.filter(p=>p.uploaderId===id).map(p=>`<button class="pt${isVid(p)?" v":""}${S.sel[p.id]?" on":""}" data-ph="${esc(p.id)}" data-n="${esc(p.name)}" aria-label="${esc(p.name)}"><img src="${esc(thumb(p.id,400))}" alt="" loading="lazy" referrerpolicy="no-referrer">${isVid(p)?"<b>▶ Video</b>":""}<i></i></button>`).join("")}</div>`).join(""):`<div class="state"><p>No photos here yet. Tap Add photos or videos to put yours in.</p></div>`;
+  }
+  $("#evBody").classList.toggle("selmode",S.selMode);
+  selBar();
+}
+function selBar(){const n=Object.keys(S.sel).length;$("#selbar").hidden=!(S.selMode&&S.sec==="photos"&&S.ev);$("#selN").textContent=n?`${n} selected`:"Tap photos to select";$("#selDl").disabled=!n}
+function exitSel(){S.selMode=false;S.sel={};document.querySelectorAll(".pt.on").forEach(e=>e.classList.remove("on"));const b=$("#evBody");if(b)b.classList.remove("selmode");$("#selBtn").textContent="Select photos";$("#selbar").hidden=true}
+const curEv=()=>S.events.find(e=>e.id===S.ev);
+const isVid=p=>String(p.type||"").indexOf("video/")===0;
+const mb=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.max(1,Math.round(n/1e6))+" MB";
+
+function openLight(id){
+  const p=S.photos.find(x=>x.id===id);if(!p)return;S.lbId=id;
+  $("#lbImg").src=thumb(id,isVid(p)?1200:2400);$("#lbDl").href=big(id);$("#lbPlay").hidden=!isVid(p);$("#lbPlay").href=openUrl(id);
+  const i=S.shown.indexOf(id);
+  $("#lbCap").textContent=`${p.name} · from ${nm(p.uploaderId)} · ${i+1} of ${S.shown.length}`;
+  $("#lbPrev").disabled=i<=0;$("#lbNext").disabled=i<0||i>=S.shown.length-1;
+  $("#lbDel").hidden=!(S.me&&(p.uploaderId===S.me.id||isAdmin()));
+  const d=$("#lbDel");d.dataset.arm="";d.textContent="Delete";
+  if($("#light").hidden)show("#light");
+}
+function lbStep(n){const i=S.shown.indexOf(S.lbId)+n;if(i>=0&&i<S.shown.length)openLight(S.shown[i])}
+
+async function download(ids,label){
+  const ps=ids.map(id=>S.photos.find(p=>p.id===id)).filter(Boolean);if(!ps.length)return;
+  const links=$("#dlLinks"),msg=$("#dlMsg");links.innerHTML="";msg.textContent="";show("#dl");
+  const add=(url,text)=>{const a=document.createElement("a");a.className="btn pri";a.target="_blank";a.rel="noopener";a.href=url;a.textContent=text;links.appendChild(a)};
+  if(ps.length===1){add(big(ps[0].id),"Download "+ps[0].name);msg.textContent="Ready.";return}
+  const vids=ps.filter(isVid),pics=ps.filter(p=>!isVid(p));
+  vids.forEach(v=>add(big(v.id),`Download video: ${v.name} (${mb(v.size)})`));
+  if(!pics.length){msg.textContent="Ready. Tap each video to download it.";return}
+  if(pics.length===1){add(big(pics[0].id),"Download "+pics[0].name);msg.textContent="Ready.";return}
+  const chunks=[];let cur=[],sz=0;
+  pics.forEach(p=>{if(cur.length&&(sz+p.size>38e6||cur.length>=150)){chunks.push(cur);cur=[];sz=0}cur.push(p.id);sz+=p.size});chunks.push(cur);
+  let done=0;
+  for(let i=0;i<chunks.length;i++){
+    msg.textContent=`Packing ${plural(pics.length,"photo")}${chunks.length>1?` · part ${i+1} of ${chunks.length}`:""}… keep this open.`;
+    try{const r=await call("makeZip",chunks[i],label+(chunks.length>1?` part ${i+1} of ${chunks.length}`:""));
+      if(r&&String(r.url).indexOf("https:/"+"/drive.google.com/")===0){add(r.url,`Download ${chunks.length>1?`part ${i+1} of ${chunks.length}`:"zip"} (${plural(r.count,"photo")})`);done++}}
+    catch(e){const el=document.createElement("p");el.className="msg";el.textContent=`Part ${i+1} failed: ${errMsg(e)}`;links.appendChild(el)}
+    if($("#dl").hidden)return;
+  }
+  msg.textContent=done||vids.length?(chunks.length>1||vids.length?"Ready. Tap each one to download it.":"Ready. Tap to download."):"Couldn't make the download. Try again.";
+}
+
+const vidType=f=>{const n=(f.name||"").toLowerCase();let t=(f.type||"").split(";")[0];if(!t)t=/\.mp4$/.test(n)?"video/mp4":/\.mov$/.test(n)?"video/quicktime":/\.m4v$/.test(n)?"video/x-m4v":/\.webm$/.test(n)?"video/webm":"";return String(t).indexOf("video/")===0?t:""};
+async function sendVideo(ev,file,type,onPct){
+  if(!/^video\/(mp4|quicktime|webm|x-m4v)$/.test(type))throw new Error(`${file.name} is a kind of video this can't take. Use MP4 or MOV.`);
+  if(file.size>2*1024*1024*1024)throw new Error(`${file.name} is too big (2 GB limit).`);
+  let direct=null;
+  try{
+    const s=await call("startVideo",ev,file.name||"video.mp4",type,file.size,location.origin);
+    const CH=16*1024*1024;let pos=0,id=null;
+    while(pos<file.size){
+      const end=Math.min(pos+CH,file.size);let r=null;
+      for(let t=0;t<3&&!r;t++){try{r=await fetch(s.url,{method:"PUT",headers:{"Content-Range":`bytes ${pos}-${end-1}/${file.size}`},body:file.slice(pos,end)})}catch(e){if(t===2)throw e;await new Promise(z=>setTimeout(z,2000))}}
+      if(r.status===200||r.status===201){id=(await r.json()).id;pos=file.size}
+      else if(r.status===308){const rg=r.headers.get("Range");pos=rg?+rg.split("-")[1]+1:end}
+      else throw new Error("upload stopped ("+r.status+")");
+      onPct(Math.round(pos/file.size*100));
+    }
+    if(!id)throw new Error("upload did not finish");
+    direct=await call("finishVideo",ev,id);
+  }catch(e){
+    if(file.size>35e6)throw new Error(`${file.name} didn't upload (${errMsg(e)}). Check your connection and try again.`);
+  }
+  if(direct)return direct;
+  return await call("uploadPhoto",ev,file.name||"video.mp4",type,await b64(file));
+}
+async function prepPhoto(file){
+  const n=(file.name||"photo.jpg").toLowerCase();let type=(file.type||"").split(";")[0];
+  if(!type)type=/\.jpe?g$/.test(n)?"image/jpeg":/\.png$/.test(n)?"image/png":/\.hei[cf]$/.test(n)?"image/heic":/\.webp$/.test(n)?"image/webp":/\.gif$/.test(n)?"image/gif":"";
+  if(!String(type).indexOf("image/")===0)throw new Error(`${file.name} isn't a photo.`);
+  const ok=/^image\/(jpeg|png|gif|webp|heic|heif)$/.test(type);
+  if(ok&&file.size<=20e6)return {blob:file,type,name:file.name||"photo.jpg"};
+  const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)throw new Error(`${file.name} is too big or not a kind of photo this can take.`);
+  const k=Math.min(1,4000/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",.9));if(!blob)throw new Error(`${file.name} couldn't be read.`);
+  return {blob,type:"image/jpeg",name:(file.name||"photo").replace(/\.[^.]+$/,"")+".jpg"};
+}
+async function addPhotos(files){
+  if(S.up||!S.ev)return;const ev=S.ev,msg=$("#phMsg"),q=files.slice();
+  S.up={done:0,total:files.length,fail:0,err:""};
+  const tick=v=>{msg.className="msg ok";msg.textContent=`Uploading ${Math.min(S.up.done+1,S.up.total)} of ${S.up.total}${v?` · video ${v}%`:""}… keep this open.`};tick();
+  const worker=async()=>{while(q.length){const f=q.shift();
+    try{const vt=vidType(f);let r;if(vt)r=await sendVideo(ev,f,vt,tick);else{const p=await prepPhoto(f);r=await call("uploadPhoto",ev,p.name,p.type,await b64(p.blob))}if(r&&okId(r.id)){S.photos.push(r);if(S.ev===ev)renderPhotos()}}
+    catch(e){S.up.fail++;S.up.err=errMsg(e)}
+    S.up.done++;if(q.length)tick()}};
+  await Promise.all([worker(),worker(),worker()]);
+  const u=S.up;S.up=null;
+  msg.className=u.fail?"msg":"msg ok";
+  msg.textContent=u.fail?`${u.total-u.fail} of ${u.total} uploaded. ${u.fail} didn't go: ${u.err}`:`${u.total} added.`;
+  load().catch(()=>{});
+}
+const parseDate=t=>{t=t.trim();if(!t)return "";let m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/.exec(t),y,mo,d;if(m){mo=+m[1];d=+m[2];y=+m[3];if(y<100)y+=2000}else if(m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t)){y=+m[1];mo=+m[2];d=+m[3]}else return null;
+  const dt=new Date(y,mo-1,d);if(dt.getMonth()!==mo-1||dt.getDate()!==d||y<1900||y>2100)return null;return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`};
+function openEvEdit(ev){
+  S.evEditing=ev||null;$("#evEditT").textContent=ev?"Edit event":"New event";
+  $("#evFName").value=ev?ev.name:"";const m=ev&&/^(\d{4})-(\d{2})-(\d{2})$/.exec(ev.date||"");$("#evFDate").value=m?`${m[2]}/${m[3]}/${m[1]}`:"";
+  $("#evFMsg").textContent="";const d=$("#evFDel");d.hidden=!ev;d.dataset.arm="";d.textContent="Delete event and its photos";show("#evEdit");
+}
+$("#secR").onclick=()=>setSec("recipes");$("#secP").onclick=()=>setSec("photos");
+$("#evNew").onclick=()=>openEvEdit();
+$("#evFDate").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").slice(0,8);e.target.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d});
+$("#evGrid").addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(b){S.ev=b.dataset.ev;S.pf={};S.evKey="";exitSel();$("#phMsg").textContent="";window.scrollTo(0,0);renderPhotos()}});
+$("#evBack").onclick=()=>{S.ev=null;exitSel();renderPhotos()};
+$("#evEditBtn").onclick=()=>{const ev=curEv();if(ev)openEvEdit(ev)};
+$("#evEditClose").onclick=hideOv;
+$("#evForm").addEventListener("submit",async e=>{e.preventDefault();const m=$("#evFMsg");m.textContent="";
+  const name=$("#evFName").value.trim(),date=parseDate($("#evFDate").value);
+  if(!name){m.textContent="Give the event a name.";return}
+  if(date===null){m.textContent="Enter the date like 11/26/2026, or leave it blank.";return}
+  const b=$("#evFSave");b.disabled=true;
+  try{const r=await call("saveEvent",{id:S.evEditing?S.evEditing.id:"",name,date});hideOv();await load();if(r&&r.id&&!S.evEditing){S.ev=r.id;S.pf={};S.evKey="";renderPhotos()}toast("Event saved")}catch(err){m.textContent=errMsg(err)}
+  b.disabled=false});
+$("#evFDel").onclick=async()=>{const b=$("#evFDel"),ev=S.evEditing;if(!ev)return;
+  if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent=`Tap again to delete ${plural(evPhotos(ev.id).length,"photo")} for everyone`;setTimeout(()=>{b.dataset.arm="";b.textContent="Delete event and its photos"},5000);return}
+  b.disabled=true;try{await call("deleteEvent",ev.id);hideOv();S.ev=null;exitSel();await load();toast("Event deleted")}catch(err){$("#evFMsg").textContent=errMsg(err)}b.disabled=false};
+$("#phPick").addEventListener("change",e=>{const f=Array.from(e.target.files||[]);e.target.value="";if(f.length)addPhotos(f)});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-who]");if(!b)return;const id=b.dataset.who;if(!id)S.pf={};else if(S.pf[id])delete S.pf[id];else S.pf[id]=1;const ev=curEv();if(ev)renderEvent(ev)});
+$("#selBtn").onclick=()=>{if(S.selMode)exitSel();else{S.selMode=true;const ev=curEv();if(ev)renderEvent(ev)}};
+$("#selCancel").onclick=exitSel;
+$("#evBody").addEventListener("click",e=>{
+  const w=e.target.closest("[data-dlwho]");if(w){const ev=curEv(),id=w.dataset.dlwho;if(ev)download(evPhotos(ev.id).filter(p=>p.uploaderId===id).map(p=>p.id),`${ev.name} - ${nm(id)}`);return}
+  const b=e.target.closest("[data-ph]");if(!b)return;const id=b.dataset.ph;
+  if(S.selMode){if(S.sel[id])delete S.sel[id];else S.sel[id]=1;b.classList.toggle("on",!!S.sel[id]);selBar()}else openLight(id)});
+$("#dlShown").onclick=()=>{const ev=curEv();if(!ev)return;const f=Object.keys(S.pf);download(S.shown.slice(),ev.name+(f.length?" - "+f.map(nm).join(", "):""))};
+$("#selDl").onclick=()=>{const ev=curEv();if(!ev)return;const ids=S.shown.filter(id=>S.sel[id]).concat(Object.keys(S.sel).filter(id=>S.shown.indexOf(id)<0));download(ids,ev.name+" - selected")};
+$("#dlClose").onclick=hideOv;$("#lbClose").onclick=hideOv;
+$("#lbPrev").onclick=()=>lbStep(-1);$("#lbNext").onclick=()=>lbStep(1);
+document.addEventListener("keydown",e=>{if($("#light").hidden)return;if(e.key==="ArrowLeft")lbStep(-1);if(e.key==="ArrowRight")lbStep(1)});
+$("#lbDel").onclick=async()=>{const b=$("#lbDel"),id=S.lbId;if(!id)return;
+  if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to delete";setTimeout(()=>{b.dataset.arm="";b.textContent="Delete"},4000);return}
+  b.disabled=true;try{await call("deletePhoto",id);const i=S.shown.indexOf(id),next=S.shown[i+1]||S.shown[i-1];S.photos=S.photos.filter(p=>p.id!==id);renderPhotos();if(next)openLight(next);else hideOv();toast("Photo deleted")}catch(err){toast(errMsg(err))}b.disabled=false};
+
+S.sec=LS.get("rb_sec")==="photos"?"photos":"recipes";
+S.token=LS.get("rb_token");
+$("#lName").value=LS.get("rb_name")||"";
+if(S.token)startApp();else showLogin();
+})();
+</script>
+</body></html>
