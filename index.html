@@ -588,28 +588,40 @@ async function download(ids,label){
 }
 
 const vidType=f=>{const n=(f.name||"").toLowerCase();let t=(f.type||"").split(";")[0];if(!t)t=/\.mp4$/.test(n)?"video/mp4":/\.mov$/.test(n)?"video/quicktime":/\.m4v$/.test(n)?"video/x-m4v":/\.webm$/.test(n)?"video/webm":"";return String(t).indexOf("video/")===0?t:""};
+let wl=null,hiddenCount=0;
+async function keepAwake(on){try{if(on){if(!wl&&navigator.wakeLock&&document.visibilityState==="visible"){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}else if(wl){const w=wl;wl=null;await w.release()}}catch(e){wl=null}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")hiddenCount++;else if(S.up)keepAwake(true)});
+const waitVisible=()=>document.visibilityState==="visible"?Promise.resolve():new Promise(res=>{const f=()=>{if(document.visibilityState==="visible"){document.removeEventListener("visibilitychange",f);res()}};document.addEventListener("visibilitychange",f)});
+const netErr=e=>{const m=errMsg(e);return (e instanceof TypeError)||["Can't reach","upload stopped","Failed to fetch","Load failed","NetworkError","network"].some(x=>m.indexOf(x)>=0)};
+const nap=ms=>new Promise(z=>setTimeout(z,ms));
+async function steady(fn){for(let t=0;;t++){await waitVisible();const h0=hiddenCount;try{return await fn()}catch(e){if(t>=5||!(netErr(e)||hiddenCount!==h0))throw e;await nap(1500)}}}
 async function sendVideo(ev,file,type,onPct){
   if(!/^video\/(mp4|quicktime|webm|x-m4v)$/.test(type))throw new Error(`${file.name} is a kind of video this can't take. Use MP4 or MOV.`);
   if(file.size>2*1024*1024*1024)throw new Error(`${file.name} is too big (2 GB limit).`);
   let direct=null;
   try{
-    const s=await call("startVideo",ev,file.name||"video.mp4",type,file.size,location.origin);
-    const CH=16*1024*1024;let pos=0,id=null;
+    const s=await steady(()=>call("startVideo",ev,file.name||"video.mp4",type,file.size,location.origin));
+    const CH=16*1024*1024;let pos=0,id=null,fails=0;
+    const read=async(r,dflt)=>{if(r.status===200||r.status===201){id=(await r.json()).id;pos=file.size}else if(r.status===308){const rg=r.headers.get("Range");pos=rg?+rg.split("-")[1]+1:dflt}else throw new Error("upload stopped ("+r.status+")")};
     while(pos<file.size){
-      const end=Math.min(pos+CH,file.size);let r=null;
-      for(let t=0;t<3&&!r;t++){try{r=await fetch(s.url,{method:"PUT",headers:{"Content-Range":`bytes ${pos}-${end-1}/${file.size}`},body:file.slice(pos,end)})}catch(e){if(t===2)throw e;await new Promise(z=>setTimeout(z,2000))}}
-      if(r.status===200||r.status===201){id=(await r.json()).id;pos=file.size}
-      else if(r.status===308){const rg=r.headers.get("Range");pos=rg?+rg.split("-")[1]+1:end}
-      else throw new Error("upload stopped ("+r.status+")");
+      await waitVisible();
+      const end=Math.min(pos+CH,file.size);
+      try{await read(await fetch(s.url,{method:"PUT",headers:{"Content-Range":`bytes ${pos}-${end-1}/${file.size}`},body:file.slice(pos,end)}),end)}
+      catch(e){
+        if(++fails>8)throw e;
+        await nap(2000);await waitVisible();
+        try{await read(await fetch(s.url,{method:"PUT",headers:{"Content-Range":"bytes *"+"/"+file.size}}),pos)}catch(e2){}
+      }
       onPct(Math.round(pos/file.size*100));
     }
     if(!id)throw new Error("upload did not finish");
-    direct=await call("finishVideo",ev,id);
+    direct=await steady(()=>call("finishVideo",ev,id));
   }catch(e){
     if(file.size>35e6)throw new Error(`${file.name} didn't upload (${errMsg(e)}). Check your connection and try again.`);
   }
   if(direct)return direct;
-  return await call("uploadPhoto",ev,file.name||"video.mp4",type,await b64(file));
+  const data=await b64(file);
+  return await steady(()=>call("uploadPhoto",ev,file.name||"video.mp4",type,data));
 }
 async function prepPhoto(file){
   const n=(file.name||"photo.jpg").toLowerCase();let type=(file.type||"").split(";")[0];
@@ -624,14 +636,14 @@ async function prepPhoto(file){
 }
 async function addPhotos(files){
   if(S.up||!S.ev)return;const ev=S.ev,msg=$("#phMsg"),q=files.slice();
-  S.up={done:0,total:files.length,fail:0,err:""};
-  const tick=v=>{msg.className="msg ok";msg.textContent=`Uploading ${Math.min(S.up.done+1,S.up.total)} of ${S.up.total}${v?` · video ${v}%`:""}… keep this open.`};tick();
+  S.up={done:0,total:files.length,fail:0,err:""};keepAwake(true);
+  const tick=v=>{msg.className="msg ok";msg.textContent=`Uploading ${Math.min(S.up.done+1,S.up.total)} of ${S.up.total}${v?` · video ${v}%`:""}… keep this app open. If you leave, it picks up when you come back.`};tick();
   const worker=async()=>{while(q.length){const f=q.shift();
-    try{const vt=vidType(f);let r;if(vt)r=await sendVideo(ev,f,vt,tick);else{const p=await prepPhoto(f);r=await call("uploadPhoto",ev,p.name,p.type,await b64(p.blob))}if(r&&okId(r.id)){S.photos.push(r);if(S.ev===ev)renderPhotos()}}
+    try{const vt=vidType(f);let r;if(vt)r=await sendVideo(ev,f,vt,tick);else{const p=await prepPhoto(f);const data=await b64(p.blob);r=await steady(()=>call("uploadPhoto",ev,p.name,p.type,data))}if(r&&okId(r.id)){S.photos.push(r);if(S.ev===ev)renderPhotos()}}
     catch(e){S.up.fail++;S.up.err=errMsg(e)}
     S.up.done++;if(q.length)tick()}};
   await Promise.all([worker(),worker(),worker()]);
-  const u=S.up;S.up=null;
+  const u=S.up;S.up=null;keepAwake(false);
   msg.className=u.fail?"msg":"msg ok";
   msg.textContent=u.fail?`${u.total-u.fail} of ${u.total} uploaded. ${u.fail} didn't go: ${u.err}`:`${u.total} added.`;
   load().catch(()=>{});
