@@ -152,6 +152,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 .upbar small{display:block;opacity:.85;font-size:14px}
 .upbar .track{grid-column:1 / -1;height:10px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
 .upbar .track i{display:block;height:100%;width:0;background:var(--mus);border-radius:999px;transition:width .3s}
+.upbar.wait .track i{width:40%!important;transition:none;animation:upslide 1.3s infinite ease-in-out}@keyframes upslide{0%{margin-left:-40%}100%{margin-left:100%}}
 .upbar.ok{background:#1f7a45}.upbar.ok .track{display:none}
 .upbar.bad{background:#a12a1a}.upbar.bad .track{display:none}
 .btn.busy{opacity:.55;pointer-events:none}
@@ -704,7 +705,7 @@ async function sendVideo(ev,file,type,onPct,hash){
 async function prepPhoto(file){
   const n=(file.name||"photo.jpg").toLowerCase();let type=(file.type||"").split(";")[0];
   if(!type)type=/\.jpe?g$/.test(n)?"image/jpeg":/\.png$/.test(n)?"image/png":/\.hei[cf]$/.test(n)?"image/heic":/\.webp$/.test(n)?"image/webp":/\.gif$/.test(n)?"image/gif":"";
-  if(!String(type).indexOf("image/")===0)throw new Error(`${file.name} isn't a photo.`);
+  if(String(type).indexOf("image/")!==0)throw new Error(`${file.name} isn't a photo.`);
   const ok=/^image\/(jpeg|png|gif|webp|heic|heif)$/.test(type);
   if(ok&&file.size<=20e6)return {blob:file,type,name:file.name||"photo.jpg"};
   const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)throw new Error(`${file.name} is too big or not a kind of photo this can take.`);
@@ -737,18 +738,22 @@ async function addPhotos(files){
   const ev=S.ev,msg=$("#phMsg"),evName=(curEv()||{}).name||"the event",bar=$("#upbar");
   const busy=on=>{$("#phAdd").classList.toggle("busy",on);$("#phAddT").textContent=on?"Uploading…":"Add photos or videos"};
   clearTimeout(upHide);bar.className="upbar";bar.hidden=false;$("#upOk").hidden=true;busy(true);
-  $("#upT").textContent=`Checking ${files.length===1?"it":"all "+files.length}…`;$("#upS").textContent="Looking for ones that are already here.";$("#upFill").style.width="4%";msg.textContent="";
+  $("#upS").textContent="Looking for ones that are already here. Keep this app open.";msg.textContent="";
+  let nDone=0;const chk=()=>{$("#upT").textContent=`Checking ${Math.min(nDone+1,files.length)} of ${files.length}…`;$("#upFill").style.width=Math.max(4,Math.round(nDone/files.length*100))+"%"};chk();
   let items=[];
   try{
     const have=S.photos.filter(p=>p.eventId===ev),seen={};
-    for(let k=0;k<files.length;k++){
-      const f=files[k],it={file:f,vt:vidType(f),name:f.name||"",size:f.size,hash:"",err:null,p:null,match:null,inBatch:false};
+    const raw=files.map(f=>({file:f,vt:vidType(f),name:f.name||"",size:f.size,hash:"",err:null,p:null,match:null,inBatch:false}));
+    let ix=0;const look=async()=>{while(ix<raw.length){const it=raw[ix++],f=it.file;
       try{if(it.vt)it.hash=await fileHash(f);else{it.p=await prepPhoto(f);it.name=it.p.name;it.size=it.p.blob.size;it.hash=await fileHash(it.p.blob)}}catch(e){it.err=e}
+      nDone++;chk();await new Promise(r=>setTimeout(r,0))}};
+    await Promise.all([look(),look(),look(),look()]);
+    for(const it of raw){
       if(!it.err){
         it.match=have.find(p=>(it.hash&&p.hash)?p.hash===it.hash:(p.name===it.name&&p.size===it.size))||null;
         const key=it.hash||(it.name+"|"+it.size);if(!it.match&&seen[key])it.inBatch=true;seen[key]=1;
       }
-      items.push(it);$("#upFill").style.width=Math.round((k+1)/files.length*100)+"%";
+      items.push(it);
     }
     const dups=items.filter(it=>it.match||it.inBatch);
     if(dups.length){
@@ -806,6 +811,9 @@ $("#evFDel").onclick=async()=>{const b=$("#evFDel"),ev=S.evEditing;if(!ev)return
   b.disabled=true;try{await call("deleteEvent",ev.id);hideOv();S.ev=null;exitSel();await load();toast("Event deleted")}catch(err){$("#evFMsg").textContent=errMsg(err)}b.disabled=false};
 $("#phPick").setAttribute("accept","image/"+"*,video/"+"*");$("#pick").setAttribute("accept","image/"+"*,application/pdf,text/plain,.pdf,.txt");
 $("#upOk").onclick=()=>{clearTimeout(upHide);$("#upbar").hidden=true};
+const pre=on=>{if(S.up||picking)return;const bar=$("#upbar");clearTimeout(upHide);if(!on){bar.hidden=true;return}bar.className="upbar wait";bar.hidden=false;$("#upOk").hidden=false;$("#upT").textContent="Getting your photos from your phone…";$("#upS").textContent="After you tap the checkmark, a big batch can take a minute to show up here. Hang tight."};
+$("#phPick").addEventListener("click",()=>pre(true));
+$("#phPick").addEventListener("cancel",()=>pre(false));
 $("#phPick").addEventListener("change",e=>{const f=Array.from(e.target.files||[]);e.target.value="";if(f.length)addPhotos(f)});
 $("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-who]");if(!b)return;const id=b.dataset.who;if(!id)S.pf={};else if(S.pf[id])delete S.pf[id];else S.pf[id]=1;const ev=curEv();if(ev)renderEvent(ev)});
 $("#selBtn").onclick=()=>{if(S.selMode)exitSel();else{S.selMode=true;const ev=curEv();if(ev)renderEvent(ev)}};
