@@ -231,10 +231,8 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
       </div>
       <label>Link to the recipe <small>optional · paste a web address if it's on a website</small><input type="text" id="fLink" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="500" placeholder="allrecipes.com/recipe/…"></label>
       <label>Recipe name<input type="text" id="fTitle" maxlength="140" placeholder="Grandma's sour cream rhubarb bars"></label>
-      <div class="row2">
-        <label>Category<select id="fCat"><option value="">Choose one</option></select></label>
-        <label>Whose recipe is it? <small>optional</small><input type="text" id="fFrom" maxlength="80" placeholder="Aunt Carol"></label>
-      </div>
+      <div class="form" style="gap:6px"><span style="font-weight:600;font-size:15px">Categories <small style="font-weight:400;color:var(--mut)">tap every one that fits</small></span><div class="chips" id="fCats" style="padding:0"></div></div>
+      <label>Whose recipe is it? <small>optional</small><input type="text" id="fFrom" maxlength="80" placeholder="Aunt Carol"></label>
       <div class="row2">
         <label>Time <small>optional</small><input type="text" id="fTime" maxlength="40" placeholder="1 hr 15 min"></label>
         <label>Serves <small>optional</small><input type="text" id="fServ" maxlength="40" placeholder="8"></label>
@@ -336,9 +334,15 @@ const run=(fn,...a)=>inGoogle?new Promise((res,rej)=>google.script.run.withSucce
   fetch(API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args:a})})
     .then(r=>r.json(),()=>{throw new Error("Can't reach the app. Check your connection and try again.")})
     .then(j=>{if(!j||!j.ok)throw new Error((j&&j.error)||"Something went wrong.");return j.result});
-async function call(fn,...a){try{return await run(fn,S.token,...a)}catch(e){if(errMsg(e).indexOf("SIGNIN")>=0){signOut();throw new Error("Please sign in again.")}throw e}}
+let gen=0;
+async function call(fn,...a){try{const r=await run(fn,S.token,...a);if(fn!=="getAll")gen++;return r}catch(e){if(errMsg(e).indexOf("SIGNIN")>=0){signOut();throw new Error("Please sign in again.")}throw e}}
 
-$("#fCat").innerHTML+=CATS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
+$("#fCats").innerHTML=CATS.map(c=>`<button type="button" class="chip" data-fc="${c[0]}" aria-pressed="false">${esc(c[1])}</button>`).join("");
+$("#fCats").addEventListener("click",e=>{const b=e.target.closest("[data-fc]");if(b)b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"))});
+const cats=r=>{const src=Array.isArray(r.categories)&&r.categories.length?r.categories:String(r.category||"").split(","),out=[];src.forEach(k=>{k=String(k).trim();if(CATS.some(c=>c[0]===k)&&out.indexOf(k)<0)out.push(k)});return out.length?out:["other"]};
+const catNames=r=>cats(r).map(k=>cat(k)[1]).join(" · ");
+const pickedCats=()=>Array.from(document.querySelectorAll("#fCats [aria-pressed=true]")).map(b=>b.dataset.fc);
+const setCats=list=>document.querySelectorAll("#fCats [data-fc]").forEach(b=>b.setAttribute("aria-pressed",String(list.indexOf(b.dataset.fc)>=0)));
 
 function showLogin(msg){$("#selbar").hidden=true;$("#upbar").hidden=true;$("#app").hidden=true;$("#login").hidden=false;$("#lMsg").textContent=msg||"";document.querySelectorAll(".ov").forEach(o=>o.hidden=true);document.body.classList.remove("locked")}
 function signOut(){S.token=null;S.me=null;S.loaded=false;S.ev=null;S.pf={};S.sel={};S.selMode=false;S.evKey="";LS.del("rb_token");showLogin()}
@@ -355,8 +359,9 @@ $("#lform").addEventListener("submit",async e=>{
 });
 $("#outBtn").onclick=signOut;
 
-async function load(opened){
-  const d=await call("getAll",opened===true,dev);S.log=Array.isArray(d.log)?d.log:[];
+async function load(opened,again){
+  const g=gen,d=await call("getAll",opened===true,dev);
+  if(g!==gen&&!again)return load(false,true);S.log=Array.isArray(d.log)?d.log:[];
   S.me=d.me;S.names=d.names||{};S.list=Array.isArray(d.recipes)?d.recipes:[];S.people=d.people||[];S.settings=d.settings||{};S.events=Array.isArray(d.events)?d.events:[];S.photos=Array.isArray(d.photos)?d.photos:[];S.loaded=true;
   render();renderPhotos();syncView();if(!$("#people").hidden)renderPeople();
 }
@@ -368,7 +373,7 @@ setInterval(()=>{if(S.token&&document.visibilityState==="visible"&&$("#edit").hi
 document.addEventListener("visibilitychange",()=>{if(S.token&&document.visibilityState==="visible"&&$("#edit").hidden)load().catch(()=>{})});
 
 function state(html){const s=$("#state");s.innerHTML=html;s.hidden=!html}
-function base(){const q=S.q.trim().toLowerCase();return S.list.filter(r=>(S.who==="all"||r.authorId===S.who)&&(!q||[str(r.title),str(r.from),arr(r.ingredients).join(" "),str(r.notes),nm(r.authorId),cat(r.category)[1]].join(" ").toLowerCase().indexOf(q)>=0))}
+function base(){const q=S.q.trim().toLowerCase();return S.list.filter(r=>(S.who==="all"||r.authorId===S.who)&&(!q||[str(r.title),str(r.from),arr(r.ingredients).join(" "),str(r.notes),nm(r.authorId),catNames(r)].join(" ").toLowerCase().indexOf(q)>=0))}
 function render(){
   $("#peopleBtn").hidden=!isAdmin();
   const ppl={};S.list.forEach(r=>{if(r.authorId)ppl[r.authorId]=(ppl[r.authorId]||0)+1});
@@ -376,23 +381,23 @@ function render(){
   const me=S.me&&S.me.id;
   const ids=Object.keys(ppl).sort((a,b)=>a===me?-1:b===me?1:nm(a).localeCompare(nm(b)));
   $("#who").innerHTML=`<option value="all">Everyone</option>`+ids.map(id=>`<option value="${esc(id)}"${S.who===id?" selected":""}>${esc(nm(id))}${id===me?" (me)":""} (${ppl[id]})</option>`).join("");
-  const b=base(),counts={};b.forEach(r=>{const k=cat(r.category)[0];counts[k]=(counts[k]||0)+1});
+  const b=base(),counts={};b.forEach(r=>cats(r).forEach(k=>{counts[k]=(counts[k]||0)+1}));
   $("#tabs").innerHTML=[["all","All recipes"]].concat(CATS).map(([k,n])=>{const c=k==="all"?b.length:(counts[k]||0);return `<button class="tab${c?"":" empty"}" data-cat="${k}" aria-pressed="${S.cat===k}">${esc(n)}<small>${c}</small></button>`}).join("");
   if(S.sec==="recipes")$("#count").textContent=S.loaded?`${plural(S.list.length,"recipe")} from ${plural(ids.length,"cook")} · signed in as ${S.me?S.me.name:""}`:"Opening the recipe box…";
   const g=$("#grid");
   if(!S.loaded){g.innerHTML="";state("");return}
   if(!S.list.length){g.innerHTML="";state(`<h2>The box is empty</h2><p>Be the first to share one. Type it in, or snap a photo of the recipe card and attach it.</p><button class="btn pri" data-add>Share the first recipe</button>`);return}
-  let v=b.filter(r=>S.cat==="all"||cat(r.category)[0]===S.cat);
+  let v=b.filter(r=>S.cat==="all"||cats(r).indexOf(S.cat)>=0);
   if(S.sort==="az")v=v.slice().sort((x,y)=>str(x.title).localeCompare(str(y.title)));
   if(!v.length){g.innerHTML="";state(`<p>No recipes match those filters.</p><button class="btn ghost" data-clear>Show all recipes</button>`);return}
   state("");
   g.innerHTML=v.map(card).join("");
 }
 function card(r){
-  const c=cat(r.category),fs=filesOf(r),imgs=fs.filter(isImg),img=imgs[0],docs=fs.length-imgs.length;
+  const c=cat(S.cat!=="all"&&cats(r).indexOf(S.cat)>=0?S.cat:cats(r)[0]),fs=filesOf(r),imgs=fs.filter(isImg),img=imgs[0],docs=fs.length-imgs.length;
   const meta=[str(r.time),str(r.servings)&&"Serves "+str(r.servings),imgs.length&&plural(imgs.length,"photo"),docs&&plural(docs,"file"),okLink(str(r.link))&&"Link: "+linkHost(r.link)].filter(Boolean);
   const t=str(r.title)||"Untitled";
-  return `<button class="card" data-open="${esc(r.id)}" style="--c:${c[2]}"><div class="ph"><span aria-hidden="true">${esc(t.trim().charAt(0).toUpperCase())}</span>${img?`<img src="${esc(thumb(img.id,600))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}</div><div class="cb"><span class="cat">${esc(c[1])}</span><h3>${esc(t)}</h3><p class="by">Shared by <b>${esc(nm(r.authorId))}</b></p>${meta.length?`<p class="meta">${esc(meta.join(" · "))}</p>`:""}</div></button>`;
+  return `<button class="card" data-open="${esc(r.id)}" style="--c:${c[2]}"><div class="ph"><span aria-hidden="true">${esc(t.trim().charAt(0).toUpperCase())}</span>${img?`<img src="${esc(thumb(img.id,600))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}</div><div class="cb"><span class="cat">${esc(catNames(r))}</span><h3>${esc(t)}</h3><p class="by">Shared by <b>${esc(nm(r.authorId))}</b></p>${meta.length?`<p class="meta">${esc(meta.join(" · "))}</p>`:""}</div></button>`;
 }
 
 function show(sel){document.querySelectorAll(".ov").forEach(o=>o.hidden=o!==$(sel));document.body.classList.add("locked");$(sel).scrollTop=0}
@@ -401,9 +406,9 @@ function hideOv(){document.querySelectorAll(".ov").forEach(o=>o.hidden=true);doc
 function openView(id){
   const r=S.list.find(x=>x.id===id);if(!r)return;
   S.openId=id;S.viewKey=JSON.stringify(r)+nm(r.authorId);
-  const c=cat(r.category),fs=filesOf(r),imgs=fs.filter(isImg),docs=fs.filter(f=>!isImg(f)),ing=arr(r.ingredients),st=arr(r.steps);
+  const c=cat(cats(r)[0]),fs=filesOf(r),imgs=fs.filter(isImg),docs=fs.filter(f=>!isImg(f)),ing=arr(r.ingredients),st=arr(r.steps);
   const when=r.createdAt?new Date(r.createdAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
-  $("#vBody").innerHTML=`<span class="cat" style="--c:${c[2]}">${esc(c[1])}</span><h2>${esc(str(r.title)||"Untitled")}</h2>
+  $("#vBody").innerHTML=`<span class="cat" style="--c:${c[2]}">${esc(catNames(r))}</span><h2>${esc(str(r.title)||"Untitled")}</h2>
   ${str(r.from)?`<p class="hand">From the kitchen of ${esc(r.from)}</p>`:""}
   <p class="by">Shared by <b>${esc(nm(r.authorId))}</b>${when?" on "+esc(when):""}</p>
   ${str(r.time)||str(r.servings)?`<div class="kv">${str(r.time)?`<span>Time: <b>${esc(r.time)}</b></span>`:""}${str(r.servings)?`<span>Serves: <b>${esc(r.servings)}</b></span>`:""}</div>`:`<div style="height:14px"></div>`}
@@ -429,7 +434,7 @@ function openEdit(r){
   S.edit=r||null;S.files=r?filesOf(r).map(f=>({id:f.id,type:str(f.type),name:str(f.name)})):[];
   $("#form").reset();
   $("#eTitle").textContent=r?"Edit recipe":"Share a recipe";
-  $("#fTitle").value=r?str(r.title):"";$("#fCat").value=r?cat(r.category)[0]:(S.cat!=="all"?S.cat:"");
+  $("#fTitle").value=r?str(r.title):"";setCats(r?cats(r):(S.cat!=="all"?[S.cat]:[]));
   $("#fFrom").value=r?str(r.from):"";$("#fTime").value=r?str(r.time):"";$("#fServ").value=r?str(r.servings):"";
   $("#fLink").value=r?str(r.link):"";$("#fIng").value=r?arr(r.ingredients).join("\n"):"";$("#fSteps").value=r?arr(r.steps).join("\n"):"";$("#fNotes").value=r?str(r.notes):"";
   $("#fMsg").textContent="";$("#upMsg").textContent="";
@@ -476,9 +481,9 @@ const lines=(s,steps)=>s.split(/\n+/).map(x=>x.replace(steps?/^\s*(?:[-*•]|ste
 async function save(e){
   e.preventDefault();const msg=$("#fMsg");msg.textContent="";
   if(S.busy){msg.textContent="Wait for the upload to finish.";return}
-  const data={id:S.edit?S.edit.id:"",link:fixLink($("#fLink").value),title:$("#fTitle").value.trim(),category:$("#fCat").value,from:$("#fFrom").value.trim(),time:$("#fTime").value.trim(),servings:$("#fServ").value.trim(),ingredients:lines($("#fIng").value,false),steps:lines($("#fSteps").value,true),notes:$("#fNotes").value.trim(),files:S.files};
+  const data={id:S.edit?S.edit.id:"",link:fixLink($("#fLink").value),title:$("#fTitle").value.trim(),categories:pickedCats(),from:$("#fFrom").value.trim(),time:$("#fTime").value.trim(),servings:$("#fServ").value.trim(),ingredients:lines($("#fIng").value,false),steps:lines($("#fSteps").value,true),notes:$("#fNotes").value.trim(),files:S.files};
   if(!data.title){msg.textContent="Give the recipe a name.";$("#fTitle").focus();return}
-  if(!data.category){msg.textContent="Pick a category.";$("#fCat").focus();return}
+  if(!data.categories.length){msg.textContent="Pick at least one category.";$("#fCats").scrollIntoView({block:"center"});return}
   if(data.link&&!okLink(data.link)){msg.textContent="That link doesn't look like a web address.";$("#fLink").focus();return}
   if(!data.ingredients.length&&!data.steps.length&&!data.files.length&&!data.link){msg.textContent="Add the ingredients and directions, a link, or a photo or file of the recipe.";return}
   const btn=$("#fSave");btn.disabled=true;btn.textContent="Saving…";
