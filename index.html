@@ -83,6 +83,15 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 .steps{list-style:none;padding:0;margin:0;counter-reset:s}
 .steps li{counter-increment:s;position:relative;padding:3px 0 16px 44px}
 .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--mus);color:#2b1e17;font-weight:700;display:grid;place-items:center;font-size:15px}
+.story p{white-space:pre-wrap;margin:0;padding:4px 0 4px 16px;border-left:4px solid var(--mus);font-family:Fraunces,Georgia,serif;font-weight:600;font-size:18px;line-height:1.5}
+.cmts{margin-top:26px;border-top:1px solid var(--line);padding-top:6px}
+.cmts ul{list-style:none;padding:0;margin:0 0 12px}
+.cmts li{padding:12px 0;border-bottom:1px dashed var(--line)}
+.cmts li p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.cmts li small{color:var(--mut);margin-left:6px}
+.cmts .del{background:none;border:0;color:var(--redt);text-decoration:underline;cursor:pointer;padding:6px 0;font-size:14px}
+.cmts form{display:grid;gap:8px}
+.cmts textarea{min-height:70px}
 .notes p{white-space:pre-wrap;margin:0;background:var(--soft);padding:14px 16px;border-radius:14px}
 .form{display:grid;gap:14px}
 .form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
@@ -239,6 +248,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
       </div>
       <label>Ingredients <small>one per line</small><textarea id="fIng" placeholder="2 cups flour&#10;1 tsp salt&#10;1 cup sour cream"></textarea></label>
       <label>Directions <small>one step per line</small><textarea id="fSteps" placeholder="Heat oven to 350°F.&#10;Mix the dry ingredients.&#10;Bake 30 to 35 minutes."></textarea></label>
+      <label>The story behind it <small>optional · for family recipes: where it came from, who made it, when the family eats it</small><textarea id="fStory" style="min-height:110px" maxlength="6000" placeholder="Grandma Odegaard made these every Christmas Eve…"></textarea></label>
       <label>Notes <small>optional</small><textarea id="fNotes" style="min-height:80px" placeholder="Doubles well for a 9x13."></textarea></label>
       <p class="msg" id="fMsg"></p>
       <button class="btn pri" id="fSave" type="submit">Save recipe</button>
@@ -308,9 +318,9 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 
 <script>
 (function(){
-const CATS=[["breakfast","Breakfast","#e9a521"],["apps","Appetizers & Snacks","#e07a3f"],["soups","Soups & Salads","#5f8f4e"],["mains","Main Dishes","#c8402a"],["sides","Sides","#c98a4b"],["breads","Breads","#a9773f"],["desserts","Desserts & Baking","#d95f86"],["drinks","Drinks","#3f8fb0"],["preserves","Canning & Preserves","#9c3d54"],["other","Other","#7d7068"]];
+const CATS=[["breakfast","Breakfast","#e9a521"],["apps","Appetizers & Snacks","#e07a3f"],["soups","Soups & Salads","#5f8f4e"],["mains","Main Dishes","#c8402a"],["sides","Sides","#c98a4b"],["breads","Breads","#a9773f"],["desserts","Desserts & Baking","#d95f86"],["drinks","Drinks","#3f8fb0"],["preserves","Canning & Preserves","#9c3d54"],["holiday","Holiday","#2e7d4f"],["other","Other","#7d7068"]];
 const dev=(()=>{const u=navigator.userAgent||"";return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Macintosh/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other"})();
-const S={log:[],sec:"recipes",events:[],photos:[],ev:null,pf:{},sel:{},selMode:false,shown:[],evKey:"",lbId:null,evEditing:null,token:null,me:null,list:[],names:{},people:[],settings:{},loaded:false,cat:"all",who:"all",q:"",sort:"new",edit:null,files:[],blobs:{},busy:0,openId:null,viewKey:""};
+const S={comments:[],log:[],sec:"recipes",events:[],photos:[],ev:null,pf:{},sel:{},selMode:false,shown:[],evKey:"",lbId:null,evEditing:null,token:null,me:null,list:[],names:{},people:[],settings:{},loaded:false,cat:"all",who:"all",q:"",sort:"new",edit:null,files:[],blobs:{},busy:0,openId:null,viewKey:""};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const str=v=>typeof v==="string"?v:typeof v==="number"?String(v):"";
@@ -362,7 +372,7 @@ $("#outBtn").onclick=signOut;
 async function load(opened,again){
   const g=gen,d=await call("getAll",opened===true,dev);
   if(g!==gen&&!again)return load(false,true);S.log=Array.isArray(d.log)?d.log:[];
-  S.me=d.me;S.names=d.names||{};S.list=Array.isArray(d.recipes)?d.recipes:[];S.people=d.people||[];S.settings=d.settings||{};S.events=Array.isArray(d.events)?d.events:[];S.photos=Array.isArray(d.photos)?d.photos:[];S.loaded=true;
+  S.me=d.me;S.names=d.names||{};S.list=Array.isArray(d.recipes)?d.recipes:[];S.people=d.people||[];S.settings=d.settings||{};S.events=Array.isArray(d.events)?d.events:[];S.photos=Array.isArray(d.photos)?d.photos:[];S.comments=Array.isArray(d.comments)?d.comments:[];S.loaded=true;
   render();renderPhotos();syncView();if(!$("#people").hidden)renderPeople();
 }
 function startApp(){
@@ -373,7 +383,7 @@ setInterval(()=>{if(S.token&&document.visibilityState==="visible"&&$("#edit").hi
 document.addEventListener("visibilitychange",()=>{if(S.token&&document.visibilityState==="visible"&&$("#edit").hidden)load().catch(()=>{})});
 
 function state(html){const s=$("#state");s.innerHTML=html;s.hidden=!html}
-function base(){const q=S.q.trim().toLowerCase();return S.list.filter(r=>(S.who==="all"||r.authorId===S.who)&&(!q||[str(r.title),str(r.from),arr(r.ingredients).join(" "),str(r.notes),nm(r.authorId),catNames(r)].join(" ").toLowerCase().indexOf(q)>=0))}
+function base(){const q=S.q.trim().toLowerCase();return S.list.filter(r=>(S.who==="all"||r.authorId===S.who)&&(!q||[str(r.title),str(r.from),arr(r.ingredients).join(" "),str(r.notes),str(r.story),nm(r.authorId),catNames(r)].join(" ").toLowerCase().indexOf(q)>=0))}
 function render(){
   $("#peopleBtn").hidden=!isAdmin();
   const ppl={};S.list.forEach(r=>{if(r.authorId)ppl[r.authorId]=(ppl[r.authorId]||0)+1});
@@ -395,7 +405,7 @@ function render(){
 }
 function card(r){
   const c=cat(S.cat!=="all"&&cats(r).indexOf(S.cat)>=0?S.cat:cats(r)[0]),fs=filesOf(r),imgs=fs.filter(isImg),img=imgs[0],docs=fs.length-imgs.length;
-  const meta=[str(r.time),str(r.servings)&&"Serves "+str(r.servings),imgs.length&&plural(imgs.length,"photo"),docs&&plural(docs,"file"),okLink(str(r.link))&&"Link: "+linkHost(r.link)].filter(Boolean);
+  const meta=[str(r.time),str(r.servings)&&"Serves "+str(r.servings),imgs.length&&plural(imgs.length,"photo"),docs&&plural(docs,"file"),okLink(str(r.link))&&"Link: "+linkHost(r.link),str(r.story)&&"Family story",cmts(r.id).length&&plural(cmts(r.id).length,"comment")].filter(Boolean);
   const t=str(r.title)||"Untitled";
   return `<button class="card" data-open="${esc(r.id)}" style="--c:${c[2]}"><div class="ph"><span aria-hidden="true">${esc(t.trim().charAt(0).toUpperCase())}</span>${img?`<img src="${esc(thumb(img.id,600))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}</div><div class="cb"><span class="cat">${esc(catNames(r))}</span><h3>${esc(t)}</h3><p class="by">Shared by <b>${esc(nm(r.authorId))}</b></p>${meta.length?`<p class="meta">${esc(meta.join(" · "))}</p>`:""}</div></button>`;
 }
@@ -403,21 +413,29 @@ function card(r){
 function show(sel){document.querySelectorAll(".ov").forEach(o=>o.hidden=o!==$(sel));document.body.classList.add("locked");$(sel).scrollTop=0}
 function hideOv(){document.querySelectorAll(".ov").forEach(o=>o.hidden=true);document.body.classList.remove("locked");S.openId=null;S.viewKey="";S.lbId=null}
 
+const cmts=id=>S.comments.filter(c=>c.recipeId===id).sort((a,b)=>a.createdAt-b.createdAt);
+const vkey=r=>JSON.stringify(r)+nm(r.authorId)+JSON.stringify(cmts(r.id).map(c=>[c.id,nm(c.authorId)]));
 function openView(id){
   const r=S.list.find(x=>x.id===id);if(!r)return;
-  S.openId=id;S.viewKey=JSON.stringify(r)+nm(r.authorId);
+  const draft=S.openId===id&&$("#cText")?$("#cText").value:"",ticks=S.openId===id?Array.from(document.querySelectorAll("#vBody .ing input")).map(x=>x.checked):[];
+  S.openId=id;S.viewKey=vkey(r);
   const c=cat(cats(r)[0]),fs=filesOf(r),imgs=fs.filter(isImg),docs=fs.filter(f=>!isImg(f)),ing=arr(r.ingredients),st=arr(r.steps);
-  const when=r.createdAt?new Date(r.createdAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+  const added=r.createdAt?new Date(r.createdAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
   $("#vBody").innerHTML=`<span class="cat" style="--c:${c[2]}">${esc(catNames(r))}</span><h2>${esc(str(r.title)||"Untitled")}</h2>
   ${str(r.from)?`<p class="hand">From the kitchen of ${esc(r.from)}</p>`:""}
-  <p class="by">Shared by <b>${esc(nm(r.authorId))}</b>${when?" on "+esc(when):""}</p>
+  <p class="by">Shared by <b>${esc(nm(r.authorId))}</b>${added?" on "+esc(added):""}</p>
   ${str(r.time)||str(r.servings)?`<div class="kv">${str(r.time)?`<span>Time: <b>${esc(r.time)}</b></span>`:""}${str(r.servings)?`<span>Serves: <b>${esc(r.servings)}</b></span>`:""}</div>`:`<div style="height:14px"></div>`}
   ${imgs.length?`<div class="gal">${imgs.map(f=>`<a href="${esc(openUrl(f.id))}" target="_blank" rel="noopener"><img src="${esc(thumb(f.id,1600))}" alt="${esc(f.name||"Recipe photo")}" referrerpolicy="no-referrer"></a>`).join("")}</div>`:""}
   ${docs.length?`<div class="docs">${docs.map(f=>`<a class="btn ghost" href="${esc(openUrl(f.id))}" target="_blank" rel="noopener">Open ${f.type==="application/pdf"?"PDF":"file"}: ${esc(f.name||"attachment")}</a>`).join("")}</div>`:""}
+  ${str(r.story)?`<section class="story" style="margin:0 0 20px"><h3>The story</h3><p>${esc(r.story)}</p></section>`:""}
   ${okLink(str(r.link))?`<div class="docs"><a class="btn pri" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Open the recipe at ${esc(linkHost(r.link))}</a></div>`:""}
   ${ing.length||st.length?`<div class="cols">${ing.length?`<section><h3>Ingredients</h3><ul class="ing">${ing.map(x=>`<li><label><input type="checkbox"><span>${esc(x)}</span></label></li>`).join("")}</ul></section>`:""}${st.length?`<section><h3>Directions</h3><ol class="steps">${st.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section>`:""}</div>`:""}
   ${str(r.notes)?`<section class="notes"><h3>Notes</h3><p>${esc(r.notes)}</p></section>`:""}
   ${!ing.length&&!st.length&&!fs.length&&!okLink(str(r.link))?`<p class="meta">No details added yet.</p>`:""}`;
+  const cs=cmts(id);
+  $("#vBody").insertAdjacentHTML("beforeend",`<section class="cmts"><h3>Comments${cs.length?" ("+cs.length+")":""}</h3><ul>${cs.map(c=>`<li><b>${esc(nm(c.authorId))}</b><small>${esc(when(c.createdAt))}</small><p>${esc(c.text)}</p>${S.me&&(c.authorId===S.me.id||isAdmin())?`<button type="button" class="del" data-cdel="${esc(c.id)}">Delete</button>`:""}</li>`).join("")||`<li style="color:var(--mut)">No comments yet. Made it? Tell everyone how it went.</li>`}</ul><form id="cForm" novalidate><textarea id="cText" maxlength="1000" placeholder="Add a comment, like a change you made or how it turned out"></textarea><p class="msg" id="cMsg"></p><button class="btn pri" type="submit" id="cPost">Post comment</button></form></section>`);
+  if(draft)$("#cText").value=draft;
+  document.querySelectorAll("#vBody .ing input").forEach((x,i)=>{if(ticks[i])x.checked=true});
   const ch=canChange(r);$("#vEdit").hidden=!ch;$("#vDel").hidden=!ch;
   const d=$("#vDel");d.dataset.arm="";d.textContent="Delete";
   if($("#view").hidden)show("#view");
@@ -426,9 +444,9 @@ function syncView(){
   if(!S.openId||$("#view").hidden)return;
   const r=S.list.find(x=>x.id===S.openId);
   if(!r){hideOv();return}
-  if(JSON.stringify(r)+nm(r.authorId)!==S.viewKey)openView(S.openId);
+  if(vkey(r)!==S.viewKey)openView(S.openId);
 }
-function asText(r){const ing=arr(r.ingredients),st=arr(r.steps);return [str(r.title),str(r.from)&&"From the kitchen of "+r.from,[str(r.time)&&"Time: "+r.time,str(r.servings)&&"Serves: "+r.servings].filter(Boolean).join(" | "),ing.length&&"\nIngredients\n"+ing.map(x=>"- "+x).join("\n"),st.length&&"\nDirections\n"+st.map((x,i)=>(i+1)+". "+x).join("\n"),str(r.notes)&&"\nNotes\n"+r.notes,okLink(str(r.link))&&"\n"+r.link,"\nShared by "+nm(r.authorId)].filter(Boolean).join("\n")}
+function asText(r){const ing=arr(r.ingredients),st=arr(r.steps);return [str(r.title),str(r.from)&&"From the kitchen of "+r.from,[str(r.time)&&"Time: "+r.time,str(r.servings)&&"Serves: "+r.servings].filter(Boolean).join(" | "),ing.length&&"\nIngredients\n"+ing.map(x=>"- "+x).join("\n"),st.length&&"\nDirections\n"+st.map((x,i)=>(i+1)+". "+x).join("\n"),str(r.notes)&&"\nNotes\n"+r.notes,str(r.story)&&"\nThe story\n"+r.story,okLink(str(r.link))&&"\n"+r.link,"\nShared by "+nm(r.authorId)].filter(Boolean).join("\n")}
 
 function openEdit(r){
   S.edit=r||null;S.files=r?filesOf(r).map(f=>({id:f.id,type:str(f.type),name:str(f.name)})):[];
@@ -436,7 +454,7 @@ function openEdit(r){
   $("#eTitle").textContent=r?"Edit recipe":"Share a recipe";
   $("#fTitle").value=r?str(r.title):"";setCats(r?cats(r):(S.cat!=="all"?[S.cat]:[]));
   $("#fFrom").value=r?str(r.from):"";$("#fTime").value=r?str(r.time):"";$("#fServ").value=r?str(r.servings):"";
-  $("#fLink").value=r?str(r.link):"";$("#fIng").value=r?arr(r.ingredients).join("\n"):"";$("#fSteps").value=r?arr(r.steps).join("\n"):"";$("#fNotes").value=r?str(r.notes):"";
+  $("#fLink").value=r?str(r.link):"";$("#fStory").value=r?str(r.story):"";$("#fIng").value=r?arr(r.ingredients).join("\n"):"";$("#fSteps").value=r?arr(r.steps).join("\n"):"";$("#fNotes").value=r?str(r.notes):"";
   $("#fMsg").textContent="";$("#upMsg").textContent="";
   renderFiles();show("#edit");
 }
@@ -481,7 +499,7 @@ const lines=(s,steps)=>s.split(/\n+/).map(x=>x.replace(steps?/^\s*(?:[-*•]|ste
 async function save(e){
   e.preventDefault();const msg=$("#fMsg");msg.textContent="";
   if(S.busy){msg.textContent="Wait for the upload to finish.";return}
-  const data={id:S.edit?S.edit.id:"",link:fixLink($("#fLink").value),title:$("#fTitle").value.trim(),categories:pickedCats(),from:$("#fFrom").value.trim(),time:$("#fTime").value.trim(),servings:$("#fServ").value.trim(),ingredients:lines($("#fIng").value,false),steps:lines($("#fSteps").value,true),notes:$("#fNotes").value.trim(),files:S.files};
+  const data={id:S.edit?S.edit.id:"",link:fixLink($("#fLink").value),title:$("#fTitle").value.trim(),categories:pickedCats(),from:$("#fFrom").value.trim(),time:$("#fTime").value.trim(),servings:$("#fServ").value.trim(),story:$("#fStory").value.trim(),ingredients:lines($("#fIng").value,false),steps:lines($("#fSteps").value,true),notes:$("#fNotes").value.trim(),files:S.files};
   if(!data.title){msg.textContent="Give the recipe a name.";$("#fTitle").focus();return}
   if(!data.categories.length){msg.textContent="Pick at least one category.";$("#fCats").scrollIntoView({block:"center"});return}
   if(data.link&&!okLink(data.link)){msg.textContent="That link doesn't look like a web address.";$("#fLink").focus();return}
@@ -516,6 +534,15 @@ $("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-open]");
 $("#state").addEventListener("click",e=>{if(e.target.closest("[data-clear]")){S.cat="all";S.who="all";S.q="";$("#q").value="";render()}if(e.target.closest("[data-add]"))openEdit();if(e.target.closest("[data-retry]"))startApp()});
 $("#addTop").onclick=()=>openEdit();$("#fab").onclick=()=>openEdit();
 $("#vClose").onclick=hideOv;
+$("#vBody").addEventListener("submit",async e=>{if(e.target.id!=="cForm")return;e.preventDefault();const id=S.openId,t=$("#cText").value.trim(),m=$("#cMsg"),b=$("#cPost");m.textContent="";
+  if(!t){m.textContent="Write something first.";return}
+  b.disabled=true;b.textContent="Posting…";
+  try{const c=await call("addComment",id,t);if(c&&c.id)S.comments.push(c);if(S.openId===id){$("#cText").value="";openView(id)}render()}
+  catch(err){m.textContent=errMsg(err);b.disabled=false;b.textContent="Post comment"}});
+$("#vBody").addEventListener("click",async e=>{const b=e.target.closest("[data-cdel]");if(!b)return;
+  if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to delete";setTimeout(()=>{b.dataset.arm="";b.textContent="Delete"},4000);return}
+  b.disabled=true;const cid=b.dataset.cdel;
+  try{await call("deleteComment",cid);S.comments=S.comments.filter(c=>c.id!==cid);if(S.openId)openView(S.openId);render()}catch(err){toast(errMsg(err));b.disabled=false}});
 $("#vEdit").onclick=()=>{const r=S.list.find(x=>x.id===S.openId);if(r)openEdit(r)};
 $("#vCopy").onclick=async()=>{const r=S.list.find(x=>x.id===S.openId);if(!r)return;const t=asText(r);
   try{await navigator.clipboard.writeText(t);toast("Recipe copied")}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Recipe copied")}catch(e2){toast("Couldn't copy on this device")}ta.remove()}};
