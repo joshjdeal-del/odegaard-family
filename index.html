@@ -294,6 +294,17 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
     </div>
   </div>
 </div>
+<div class="ov" id="dup" hidden role="dialog" aria-modal="true" aria-labelledby="dupT">
+  <div class="sheet">
+    <div class="sh-top"><button class="btn ghost" id="dupCancel">Cancel</button><strong>Already here</strong></div>
+    <div class="sh-body form">
+      <h3 id="dupT" style="margin:0"></h3>
+      <ul class="plist" id="dupList"></ul>
+      <button class="btn pri" id="dupSkip"></button>
+      <button class="btn ghost" id="dupAll">Upload them again anyway</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -512,7 +523,7 @@ drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over
 drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
 drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");const f=Array.from((e.dataTransfer&&e.dataTransfer.files)||[]);if(f.length)addFiles(f)});
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.closest(".ph,.pt"))t.remove()},true);
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#edit").hidden)$("#eClose").click();else hideOv()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#edit").hidden)$("#eClose").click();else if(!$("#dup").hidden)$("#dupCancel").click();else hideOv()});
 
 function renderSec(){
   const p=S.sec==="photos";
@@ -612,7 +623,7 @@ const waitVisible=()=>document.visibilityState==="visible"?Promise.resolve():new
 const netErr=e=>{const m=errMsg(e);return (e instanceof TypeError)||["Can't reach","upload stopped","Failed to fetch","Load failed","NetworkError","network"].some(x=>m.indexOf(x)>=0)};
 const nap=ms=>new Promise(z=>setTimeout(z,ms));
 async function steady(fn){for(let t=0;;t++){await waitVisible();const h0=hiddenCount;try{return await fn()}catch(e){if(t>=5||!(netErr(e)||hiddenCount!==h0))throw e;await nap(1500)}}}
-async function sendVideo(ev,file,type,onPct){
+async function sendVideo(ev,file,type,onPct,hash){
   if(!/^video\/(mp4|quicktime|webm|x-m4v|3gpp|3gpp2)$/.test(type))throw new Error(`${file.name} is a kind of video this can't take. Use MP4 or MOV.`);
   if(file.size>2*1024*1024*1024)throw new Error(`${file.name} is too big (2 GB limit).`);
   let direct=null;
@@ -632,13 +643,13 @@ async function sendVideo(ev,file,type,onPct){
       onPct(Math.round(pos/file.size*100));
     }
     if(!id)throw new Error("upload did not finish");
-    direct=await steady(()=>call("finishVideo",ev,id));
+    direct=await steady(()=>call("finishVideo",ev,id,hash||""));
   }catch(e){
     if(file.size>35e6)throw new Error(`${file.name} didn't upload (${errMsg(e)}). Check your connection and try again.`);
   }
   if(direct)return direct;
   const data=await b64(file);
-  return await steady(()=>call("uploadPhoto",ev,file.name||"video.mp4",type,data));
+  return await steady(()=>call("uploadPhoto",ev,file.name||"video.mp4",type,data,hash||""));
 }
 async function prepPhoto(file){
   const n=(file.name||"photo.jpg").toLowerCase();let type=(file.type||"").split(";")[0];
@@ -651,24 +662,69 @@ async function prepPhoto(file){
   const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",.9));if(!blob)throw new Error(`${file.name} couldn't be read.`);
   return {blob,type:"image/jpeg",name:(file.name||"photo").replace(/\.[^.]+$/,"")+".jpg"};
 }
-let upHide=0;
+let upHide=0,picking=false;
+async function fileHash(blob){
+  try{let buf;
+    if(blob.size>8e6){const a=new Uint8Array(await blob.slice(0,2e6).arrayBuffer()),b=new Uint8Array(await blob.slice(blob.size-2e6).arrayBuffer()),u=new Uint8Array(a.length+b.length+8);u.set(a,0);u.set(b,a.length);new DataView(u.buffer).setFloat64(a.length+b.length,blob.size);buf=u.buffer}
+    else buf=await blob.arrayBuffer();
+    return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",buf))).map(x=>x.toString(16).padStart(2,"0")).join("")}
+  catch(e){return ""}
+}
+function askDup(dups,total,evName){
+  return new Promise(res=>{
+    const n=dups.length,all=n===total;
+    $("#dupT").textContent=all?(n===1?`That one is already in ${evName}`:`All ${n} are already in ${evName}`):`${n} of these ${total} ${n===1?"is":"are"} already in ${evName}`;
+    $("#dupList").innerHTML=dups.slice(0,8).map(d=>`<li><span class="who"><b>${esc(d.name)}</b><small>${d.inBatch?"picked twice":"added by "+esc(nm(d.match.uploaderId))}</small></span></li>`).join("")+(n>8?`<li><small>and ${n-8} more</small></li>`:"");
+    $("#dupSkip").textContent=all?"OK, don't upload":`Skip ${n===1?"it":"those "+n} and upload the other ${total-n}`;
+    $("#dupAll").textContent=n===1?"Upload it again anyway":"Upload them again anyway";
+    const done=v=>{$("#dupSkip").onclick=$("#dupAll").onclick=$("#dupCancel").onclick=null;hideOv();res(v)};
+    $("#dupSkip").onclick=()=>done("skip");$("#dupAll").onclick=()=>done("all");$("#dupCancel").onclick=()=>done("cancel");
+    show("#dup");
+  });
+}
 async function addPhotos(files){
-  if(S.up||!S.ev)return;const ev=S.ev,msg=$("#phMsg"),q=files.slice();
-  S.up={done:0,total:files.length,fail:0,err:""};keepAwake(true);
-  const evName=(curEv()||{}).name||"the event",bar=$("#upbar");
-  clearTimeout(upHide);bar.className="upbar";bar.hidden=false;$("#upOk").hidden=true;$("#phAdd").classList.add("busy");$("#phAddT").textContent="Uploading…";
+  if(S.up||picking||!S.ev)return;picking=true;
+  const ev=S.ev,msg=$("#phMsg"),evName=(curEv()||{}).name||"the event",bar=$("#upbar");
+  const busy=on=>{$("#phAdd").classList.toggle("busy",on);$("#phAddT").textContent=on?"Uploading…":"Add photos or videos"};
+  clearTimeout(upHide);bar.className="upbar";bar.hidden=false;$("#upOk").hidden=true;busy(true);
+  $("#upT").textContent=`Checking ${files.length===1?"it":"all "+files.length}…`;$("#upS").textContent="Looking for ones that are already here.";$("#upFill").style.width="4%";msg.textContent="";
+  let items=[];
+  try{
+    const have=S.photos.filter(p=>p.eventId===ev),seen={};
+    for(let k=0;k<files.length;k++){
+      const f=files[k],it={file:f,vt:vidType(f),name:f.name||"",size:f.size,hash:"",err:null,p:null,match:null,inBatch:false};
+      try{if(it.vt)it.hash=await fileHash(f);else{it.p=await prepPhoto(f);it.name=it.p.name;it.size=it.p.blob.size;it.hash=await fileHash(it.p.blob)}}catch(e){it.err=e}
+      if(!it.err){
+        it.match=have.find(p=>(it.hash&&p.hash)?p.hash===it.hash:(p.name===it.name&&p.size===it.size))||null;
+        const key=it.hash||(it.name+"|"+it.size);if(!it.match&&seen[key])it.inBatch=true;seen[key]=1;
+      }
+      items.push(it);$("#upFill").style.width=Math.round((k+1)/files.length*100)+"%";
+    }
+    const dups=items.filter(it=>it.match||it.inBatch);
+    if(dups.length){
+      bar.hidden=true;
+      const ans=await askDup(dups,items.length,evName);
+      if(ans==="cancel"){busy(false);picking=false;return}
+      if(ans==="skip")items=items.filter(it=>!(it.match||it.inBatch));
+      if(!items.length){busy(false);picking=false;bar.hidden=false;bar.className="upbar ok";$("#upOk").hidden=false;$("#upT").textContent="Nothing new to add";$("#upS").textContent=`Those were already in ${evName}.`;upHide=setTimeout(()=>{bar.hidden=true},7000);return}
+      bar.hidden=false;
+    }
+  }catch(e){}
+  picking=false;
+  const q=items.slice();
+  S.up={done:0,total:items.length,fail:0,err:""};keepAwake(true);bar.className="upbar";
   const tick=v=>{const n=Math.min(S.up.done+1,S.up.total);msg.className="msg ok";msg.textContent=`Uploading ${n} of ${S.up.total}${v?` · video ${v}%`:""}… keep this app open. If you leave, it picks up when you come back.`;
     $("#upT").textContent=`Uploading ${n} of ${S.up.total}`+(v?` · video ${v}%`:"");$("#upS").textContent="Keep this app open until it finishes.";
     $("#upFill").style.width=Math.max(4,Math.min(100,Math.round((S.up.done+(v?v/100:0.15))/S.up.total*100)))+"%"};tick();
-  const worker=async()=>{while(q.length){const f=q.shift();
-    try{const vt=vidType(f);let r;if(vt)r=await sendVideo(ev,f,vt,tick);else{const p=await prepPhoto(f);const data=await b64(p.blob);r=await steady(()=>call("uploadPhoto",ev,p.name,p.type,data))}if(r&&okId(r.id)){S.photos.push(r);if(S.ev===ev)renderPhotos()}}
+  const worker=async()=>{while(q.length){const it=q.shift();
+    try{if(it.err)throw it.err;let r;if(it.vt)r=await sendVideo(ev,it.file,it.vt,tick,it.hash);else{const data=await b64(it.p.blob);r=await steady(()=>call("uploadPhoto",ev,it.p.name,it.p.type,data,it.hash))}if(r&&okId(r.id)){if(!S.photos.some(p=>p.id===r.id))S.photos.push(r);if(S.ev===ev)renderPhotos()}}
     catch(e){S.up.fail++;S.up.err=errMsg(e)}
     S.up.done++;if(q.length)tick()}};
   await Promise.all([worker(),worker(),worker()]);
   const u=S.up;S.up=null;keepAwake(false);
   msg.className=u.fail?"msg":"msg ok";
   msg.textContent=u.fail?`${u.total-u.fail} of ${u.total} uploaded. ${u.fail} didn't go: ${u.err}`:`${u.total} added.`;
-  $("#phAdd").classList.remove("busy");$("#phAddT").textContent="Add photos or videos";$("#upOk").hidden=false;
+  busy(false);$("#upOk").hidden=false;
   const good=u.total-u.fail;
   if(u.fail){bar.className="upbar bad";$("#upT").textContent=good?`${good} of ${u.total} uploaded · ${u.fail} didn't`:`Upload didn't work`;$("#upS").textContent=u.err+(good?"":" Nothing was added.")+" Pick the missing ones and try again."}
   else{bar.className="upbar ok";$("#upT").textContent=`✓ Done! ${good} added to ${evName}`;$("#upS").textContent="Everyone can see "+(good===1?"it":"them")+" now.";upHide=setTimeout(()=>{bar.hidden=true},9000)}
