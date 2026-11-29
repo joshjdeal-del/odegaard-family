@@ -224,11 +224,12 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
     <div class="sh-top"><button class="btn ghost" id="eClose" type="button">Cancel</button><strong id="eTitle">Share a recipe</strong></div>
     <form class="sh-body form" id="form" novalidate>
       <div class="drop" id="uploadBox">
-        <p>Have a photo of the recipe card, a cookbook page or a PDF? Attach it. You can also type the recipe in below, or do both.</p>
+        <p>Have a photo of the recipe card, a cookbook page or a PDF? Attach it. You can also paste a link or type the recipe in below, in any combination.</p>
         <label class="btn pri" style="flex-direction:row;display:inline-flex">Add photos or files<input type="file" id="pick" accept="image/jpeg,image/png,image/heic,image/heif,image/webp,image/gif,application/pdf,text/plain,.jpg,.jpeg,.png,.heic,.pdf,.txt" multiple hidden></label>
         <div class="files" id="files"></div>
         <p class="msg" id="upMsg" style="margin-top:10px"></p>
       </div>
+      <label>Link to the recipe <small>optional · paste a web address if it's on a website</small><input type="text" id="fLink" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="500" placeholder="allrecipes.com/recipe/…"></label>
       <label>Recipe name<input type="text" id="fTitle" maxlength="140" placeholder="Grandma's sour cream rhubarb bars"></label>
       <div class="row2">
         <label>Category<select id="fCat"><option value="">Choose one</option></select></label>
@@ -389,7 +390,7 @@ function render(){
 }
 function card(r){
   const c=cat(r.category),fs=filesOf(r),imgs=fs.filter(isImg),img=imgs[0],docs=fs.length-imgs.length;
-  const meta=[str(r.time),str(r.servings)&&"Serves "+str(r.servings),imgs.length&&plural(imgs.length,"photo"),docs&&plural(docs,"file")].filter(Boolean);
+  const meta=[str(r.time),str(r.servings)&&"Serves "+str(r.servings),imgs.length&&plural(imgs.length,"photo"),docs&&plural(docs,"file"),okLink(str(r.link))&&"Link: "+linkHost(r.link)].filter(Boolean);
   const t=str(r.title)||"Untitled";
   return `<button class="card" data-open="${esc(r.id)}" style="--c:${c[2]}"><div class="ph"><span aria-hidden="true">${esc(t.trim().charAt(0).toUpperCase())}</span>${img?`<img src="${esc(thumb(img.id,600))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}</div><div class="cb"><span class="cat">${esc(c[1])}</span><h3>${esc(t)}</h3><p class="by">Shared by <b>${esc(nm(r.authorId))}</b></p>${meta.length?`<p class="meta">${esc(meta.join(" · "))}</p>`:""}</div></button>`;
 }
@@ -408,9 +409,10 @@ function openView(id){
   ${str(r.time)||str(r.servings)?`<div class="kv">${str(r.time)?`<span>Time: <b>${esc(r.time)}</b></span>`:""}${str(r.servings)?`<span>Serves: <b>${esc(r.servings)}</b></span>`:""}</div>`:`<div style="height:14px"></div>`}
   ${imgs.length?`<div class="gal">${imgs.map(f=>`<a href="${esc(openUrl(f.id))}" target="_blank" rel="noopener"><img src="${esc(thumb(f.id,1600))}" alt="${esc(f.name||"Recipe photo")}" referrerpolicy="no-referrer"></a>`).join("")}</div>`:""}
   ${docs.length?`<div class="docs">${docs.map(f=>`<a class="btn ghost" href="${esc(openUrl(f.id))}" target="_blank" rel="noopener">Open ${f.type==="application/pdf"?"PDF":"file"}: ${esc(f.name||"attachment")}</a>`).join("")}</div>`:""}
+  ${okLink(str(r.link))?`<div class="docs"><a class="btn pri" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Open the recipe at ${esc(linkHost(r.link))}</a></div>`:""}
   ${ing.length||st.length?`<div class="cols">${ing.length?`<section><h3>Ingredients</h3><ul class="ing">${ing.map(x=>`<li><label><input type="checkbox"><span>${esc(x)}</span></label></li>`).join("")}</ul></section>`:""}${st.length?`<section><h3>Directions</h3><ol class="steps">${st.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section>`:""}</div>`:""}
   ${str(r.notes)?`<section class="notes"><h3>Notes</h3><p>${esc(r.notes)}</p></section>`:""}
-  ${!ing.length&&!st.length&&!fs.length?`<p class="meta">No details added yet.</p>`:""}`;
+  ${!ing.length&&!st.length&&!fs.length&&!okLink(str(r.link))?`<p class="meta">No details added yet.</p>`:""}`;
   const ch=canChange(r);$("#vEdit").hidden=!ch;$("#vDel").hidden=!ch;
   const d=$("#vDel");d.dataset.arm="";d.textContent="Delete";
   if($("#view").hidden)show("#view");
@@ -421,7 +423,7 @@ function syncView(){
   if(!r){hideOv();return}
   if(JSON.stringify(r)+nm(r.authorId)!==S.viewKey)openView(S.openId);
 }
-function asText(r){const ing=arr(r.ingredients),st=arr(r.steps);return [str(r.title),str(r.from)&&"From the kitchen of "+r.from,[str(r.time)&&"Time: "+r.time,str(r.servings)&&"Serves: "+r.servings].filter(Boolean).join(" | "),ing.length&&"\nIngredients\n"+ing.map(x=>"- "+x).join("\n"),st.length&&"\nDirections\n"+st.map((x,i)=>(i+1)+". "+x).join("\n"),str(r.notes)&&"\nNotes\n"+r.notes,"\nShared by "+nm(r.authorId)].filter(Boolean).join("\n")}
+function asText(r){const ing=arr(r.ingredients),st=arr(r.steps);return [str(r.title),str(r.from)&&"From the kitchen of "+r.from,[str(r.time)&&"Time: "+r.time,str(r.servings)&&"Serves: "+r.servings].filter(Boolean).join(" | "),ing.length&&"\nIngredients\n"+ing.map(x=>"- "+x).join("\n"),st.length&&"\nDirections\n"+st.map((x,i)=>(i+1)+". "+x).join("\n"),str(r.notes)&&"\nNotes\n"+r.notes,okLink(str(r.link))&&"\n"+r.link,"\nShared by "+nm(r.authorId)].filter(Boolean).join("\n")}
 
 function openEdit(r){
   S.edit=r||null;S.files=r?filesOf(r).map(f=>({id:f.id,type:str(f.type),name:str(f.name)})):[];
@@ -429,7 +431,7 @@ function openEdit(r){
   $("#eTitle").textContent=r?"Edit recipe":"Share a recipe";
   $("#fTitle").value=r?str(r.title):"";$("#fCat").value=r?cat(r.category)[0]:(S.cat!=="all"?S.cat:"");
   $("#fFrom").value=r?str(r.from):"";$("#fTime").value=r?str(r.time):"";$("#fServ").value=r?str(r.servings):"";
-  $("#fIng").value=r?arr(r.ingredients).join("\n"):"";$("#fSteps").value=r?arr(r.steps).join("\n"):"";$("#fNotes").value=r?str(r.notes):"";
+  $("#fLink").value=r?str(r.link):"";$("#fIng").value=r?arr(r.ingredients).join("\n"):"";$("#fSteps").value=r?arr(r.steps).join("\n"):"";$("#fNotes").value=r?str(r.notes):"";
   $("#fMsg").textContent="";$("#upMsg").textContent="";
   renderFiles();show("#edit");
 }
@@ -466,14 +468,19 @@ async function addFiles(list){
     S.busy--;renderFiles();
   }
 }
+const isWeb=l=>typeof l==="string"&&(l.indexOf("https:/"+"/")===0||l.indexOf("http:/"+"/")===0);
+const fixLink=v=>{v=String(v||"").trim().replace(/\s/g,"");return v&&!isWeb(v.toLowerCase())?"https:/"+"/"+v:v};
+const linkHost=l=>{try{return new URL(l).hostname.replace(/^www\./,"")}catch(e){return ""}};
+const okLink=l=>isWeb(l.toLowerCase())&&linkHost(l).indexOf(".")>0;
 const lines=(s,steps)=>s.split(/\n+/).map(x=>x.replace(steps?/^\s*(?:[-*•]|step\s*\d+[:.)]?|\d+\s*[.):])\s{0,}/i:/^\s{0,}[-*•]\s{0,}/,"").trim()).filter(Boolean);
 async function save(e){
   e.preventDefault();const msg=$("#fMsg");msg.textContent="";
   if(S.busy){msg.textContent="Wait for the upload to finish.";return}
-  const data={id:S.edit?S.edit.id:"",title:$("#fTitle").value.trim(),category:$("#fCat").value,from:$("#fFrom").value.trim(),time:$("#fTime").value.trim(),servings:$("#fServ").value.trim(),ingredients:lines($("#fIng").value,false),steps:lines($("#fSteps").value,true),notes:$("#fNotes").value.trim(),files:S.files};
+  const data={id:S.edit?S.edit.id:"",link:fixLink($("#fLink").value),title:$("#fTitle").value.trim(),category:$("#fCat").value,from:$("#fFrom").value.trim(),time:$("#fTime").value.trim(),servings:$("#fServ").value.trim(),ingredients:lines($("#fIng").value,false),steps:lines($("#fSteps").value,true),notes:$("#fNotes").value.trim(),files:S.files};
   if(!data.title){msg.textContent="Give the recipe a name.";$("#fTitle").focus();return}
   if(!data.category){msg.textContent="Pick a category.";$("#fCat").focus();return}
-  if(!data.ingredients.length&&!data.steps.length&&!data.files.length){msg.textContent="Add the ingredients and directions, or attach a photo or file of the recipe.";return}
+  if(data.link&&!okLink(data.link)){msg.textContent="That link doesn't look like a web address.";$("#fLink").focus();return}
+  if(!data.ingredients.length&&!data.steps.length&&!data.files.length&&!data.link){msg.textContent="Add the ingredients and directions, a link, or a photo or file of the recipe.";return}
   const btn=$("#fSave");btn.disabled=true;btn.textContent="Saving…";
   try{const r=await call("saveRecipe",data);S.edit=null;hideOv();toast("Recipe saved");await load().catch(()=>{});if(r&&r.id)openView(r.id)}
   catch(err){msg.textContent=errMsg(err)}
