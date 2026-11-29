@@ -98,7 +98,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 .fi button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:18px;line-height:1}
 .msg{color:var(--redt);font-weight:600;margin:0;min-height:1.2em}
 .msg.ok{color:var(--mut);font-weight:500}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:20;max-width:90vw}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:20;max-width:90vw}
 .login{min-height:100vh;background:var(--red);display:grid;place-items:center;padding:24px 16px}
 .lcard{background:var(--bg);border-radius:22px;padding:28px clamp(20px,5vw,36px);width:100%;max-width:420px;box-shadow:0 30px 60px -24px rgba(0,0,0,.5)}
 .lcard h1{font-size:36px;margin-bottom:6px}
@@ -137,7 +137,15 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 .pt.on i::after{content:"\2713"}
 .selbar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));z-index:6}
 .selbar div{display:flex;gap:8px}
-#evBody{padding-bottom:120px}
+#evBody{padding-bottom:140px}
+.upbar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#2b1e17;color:#fff;padding:14px max(5vw,16px) calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:10px 12px;align-items:center;box-shadow:0 -10px 30px -10px rgba(0,0,0,.5)}
+.upbar b{display:block;font-size:18px}
+.upbar small{display:block;opacity:.85;font-size:14px}
+.upbar .track{grid-column:1 / -1;height:10px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
+.upbar .track i{display:block;height:100%;width:0;background:var(--mus);border-radius:999px;transition:width .3s}
+.upbar.ok{background:#1f7a45}.upbar.ok .track{display:none}
+.upbar.bad{background:#a12a1a}.upbar.bad .track{display:none}
+.btn.busy{opacity:.55;pointer-events:none}
 .lb{background:rgba(10,6,4,.94);padding:0;align-items:stretch}
 .lbx{display:flex;flex-direction:column;width:100%;min-height:100%;color:#fff}
 .lb-top{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
@@ -190,7 +198,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
     <h2 id="evName" style="font-size:clamp(30px,5vw,44px)"></h2>
     <p class="note" id="evSub" style="margin-top:4px"></p>
     <div class="acts">
-      <label class="btn pri" style="flex-direction:row">Add photos or videos<input type="file" id="phPick" accept="image/jpeg,image/png,image/heic,image/heif,image/webp,image/gif,video/mp4,video/quicktime,video/x-m4v,video/webm,.jpg,.jpeg,.png,.heic,.mp4,.mov,.m4v" multiple hidden></label>
+      <label class="btn pri" id="phAdd" style="flex-direction:row"><span id="phAddT">Add photos or videos</span><input type="file" id="phPick" accept="image/jpeg,image/png,image/heic,image/heif,image/webp,image/gif,video/mp4,video/quicktime,video/x-m4v,video/webm,.jpg,.jpeg,.png,.heic,.mp4,.mov,.m4v" multiple hidden></label>
       <button class="btn ghost" id="selBtn">Select photos</button>
       <button class="btn ghost" id="dlShown">Download all</button>
     </div>
@@ -200,6 +208,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
   </section>
 </main>
 <div class="selbar" id="selbar" hidden><b id="selN">0 selected</b><div><button class="btn ghost sm" id="selCancel">Cancel</button><button class="btn warn sm" id="selDel" style="color:#ff9d88" hidden>Delete</button><button class="btn add sm" id="selDl">Download</button></div></div>
+<div class="upbar" id="upbar" hidden role="status" aria-live="polite"><div><b id="upT"></b><small id="upS"></small></div><button class="btn ghost sm" id="upOk" hidden>OK</button><div class="track"><i id="upFill"></i></div></div>
 <button class="btn add fab" id="fab">+ Add recipe</button>
 </div>
 
@@ -319,7 +328,7 @@ async function call(fn,...a){try{return await run(fn,S.token,...a)}catch(e){if(e
 
 $("#fCat").innerHTML+=CATS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
 
-function showLogin(msg){$("#selbar").hidden=true;$("#app").hidden=true;$("#login").hidden=false;$("#lMsg").textContent=msg||"";document.querySelectorAll(".ov").forEach(o=>o.hidden=true);document.body.classList.remove("locked")}
+function showLogin(msg){$("#selbar").hidden=true;$("#upbar").hidden=true;$("#app").hidden=true;$("#login").hidden=false;$("#lMsg").textContent=msg||"";document.querySelectorAll(".ov").forEach(o=>o.hidden=true);document.body.classList.remove("locked")}
 function signOut(){S.token=null;S.me=null;S.loaded=false;S.ev=null;S.pf={};S.sel={};S.selMode=false;S.evKey="";LS.del("rb_token");showLogin()}
 $("#lCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
 $("#lform").addEventListener("submit",async e=>{
@@ -642,10 +651,15 @@ async function prepPhoto(file){
   const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",.9));if(!blob)throw new Error(`${file.name} couldn't be read.`);
   return {blob,type:"image/jpeg",name:(file.name||"photo").replace(/\.[^.]+$/,"")+".jpg"};
 }
+let upHide=0;
 async function addPhotos(files){
   if(S.up||!S.ev)return;const ev=S.ev,msg=$("#phMsg"),q=files.slice();
   S.up={done:0,total:files.length,fail:0,err:""};keepAwake(true);
-  const tick=v=>{msg.className="msg ok";msg.textContent=`Uploading ${Math.min(S.up.done+1,S.up.total)} of ${S.up.total}${v?` · video ${v}%`:""}… keep this app open. If you leave, it picks up when you come back.`};tick();
+  const evName=(curEv()||{}).name||"the event",bar=$("#upbar");
+  clearTimeout(upHide);bar.className="upbar";bar.hidden=false;$("#upOk").hidden=true;$("#phAdd").classList.add("busy");$("#phAddT").textContent="Uploading…";
+  const tick=v=>{const n=Math.min(S.up.done+1,S.up.total);msg.className="msg ok";msg.textContent=`Uploading ${n} of ${S.up.total}${v?` · video ${v}%`:""}… keep this app open. If you leave, it picks up when you come back.`;
+    $("#upT").textContent=`Uploading ${n} of ${S.up.total}`+(v?` · video ${v}%`:"");$("#upS").textContent="Keep this app open until it finishes.";
+    $("#upFill").style.width=Math.max(4,Math.min(100,Math.round((S.up.done+(v?v/100:0.15))/S.up.total*100)))+"%"};tick();
   const worker=async()=>{while(q.length){const f=q.shift();
     try{const vt=vidType(f);let r;if(vt)r=await sendVideo(ev,f,vt,tick);else{const p=await prepPhoto(f);const data=await b64(p.blob);r=await steady(()=>call("uploadPhoto",ev,p.name,p.type,data))}if(r&&okId(r.id)){S.photos.push(r);if(S.ev===ev)renderPhotos()}}
     catch(e){S.up.fail++;S.up.err=errMsg(e)}
@@ -654,6 +668,10 @@ async function addPhotos(files){
   const u=S.up;S.up=null;keepAwake(false);
   msg.className=u.fail?"msg":"msg ok";
   msg.textContent=u.fail?`${u.total-u.fail} of ${u.total} uploaded. ${u.fail} didn't go: ${u.err}`:`${u.total} added.`;
+  $("#phAdd").classList.remove("busy");$("#phAddT").textContent="Add photos or videos";$("#upOk").hidden=false;
+  const good=u.total-u.fail;
+  if(u.fail){bar.className="upbar bad";$("#upT").textContent=good?`${good} of ${u.total} uploaded · ${u.fail} didn't`:`Upload didn't work`;$("#upS").textContent=u.err+(good?"":" Nothing was added.")+" Pick the missing ones and try again."}
+  else{bar.className="upbar ok";$("#upT").textContent=`✓ Done! ${good} added to ${evName}`;$("#upS").textContent="Everyone can see "+(good===1?"it":"them")+" now.";upHide=setTimeout(()=>{bar.hidden=true},9000)}
   load().catch(()=>{});
 }
 const parseDate=t=>{t=t.trim();if(!t)return "";let m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/.exec(t),y,mo,d;if(m){mo=+m[1];d=+m[2];y=+m[3];if(y<100)y+=2000}else if(m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t)){y=+m[1];mo=+m[2];d=+m[3]}else return null;
@@ -680,6 +698,7 @@ $("#evForm").addEventListener("submit",async e=>{e.preventDefault();const m=$("#
 $("#evFDel").onclick=async()=>{const b=$("#evFDel"),ev=S.evEditing;if(!ev)return;
   if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent=`Tap again to delete ${plural(evPhotos(ev.id).length,"photo")} for everyone`;setTimeout(()=>{b.dataset.arm="";b.textContent="Delete event and its photos"},5000);return}
   b.disabled=true;try{await call("deleteEvent",ev.id);hideOv();S.ev=null;exitSel();await load();toast("Event deleted")}catch(err){$("#evFMsg").textContent=errMsg(err)}b.disabled=false};
+$("#upOk").onclick=()=>{clearTimeout(upHide);$("#upbar").hidden=true};
 $("#phPick").addEventListener("change",e=>{const f=Array.from(e.target.files||[]);e.target.value="";if(f.length)addPhotos(f)});
 $("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-who]");if(!b)return;const id=b.dataset.who;if(!id)S.pf={};else if(S.pf[id])delete S.pf[id];else S.pf[id]=1;const ev=curEv();if(ev)renderEvent(ev)});
 $("#selBtn").onclick=()=>{if(S.selMode)exitSel();else{S.selMode=true;const ev=curEv();if(ev)renderEvent(ev)}};
