@@ -604,7 +604,7 @@ async function download(ids,label){
   msg.textContent=done||vids.length?(chunks.length>1||vids.length?"Ready. Tap each one to download it.":"Ready. Tap to download."):"Couldn't make the download. Try again.";
 }
 
-const vidType=f=>{const n=(f.name||"").toLowerCase();let t=(f.type||"").split(";")[0];if(!t)t=/\.mp4$/.test(n)?"video/mp4":/\.mov$/.test(n)?"video/quicktime":/\.m4v$/.test(n)?"video/x-m4v":/\.webm$/.test(n)?"video/webm":"";return String(t).indexOf("video/")===0?t:""};
+const vidType=f=>{const n=(f.name||"").toLowerCase();let t=(f.type||"").split(";")[0];if(!t)t=/\.mp4$/.test(n)?"video/mp4":/\.mov$/.test(n)?"video/quicktime":/\.m4v$/.test(n)?"video/x-m4v":/\.webm$/.test(n)?"video/webm":/\.3gp$/.test(n)?"video/3gpp":/\.3g2$/.test(n)?"video/3gpp2":"";return String(t).indexOf("video/")===0?t:""};
 let wl=null,hiddenCount=0;
 async function keepAwake(on){try{if(on){if(!wl&&navigator.wakeLock&&document.visibilityState==="visible"){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}else if(wl){const w=wl;wl=null;await w.release()}}catch(e){wl=null}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")hiddenCount++;else if(S.up)keepAwake(true)});
@@ -613,7 +613,7 @@ const netErr=e=>{const m=errMsg(e);return (e instanceof TypeError)||["Can't reac
 const nap=ms=>new Promise(z=>setTimeout(z,ms));
 async function steady(fn){for(let t=0;;t++){await waitVisible();const h0=hiddenCount;try{return await fn()}catch(e){if(t>=5||!(netErr(e)||hiddenCount!==h0))throw e;await nap(1500)}}}
 async function sendVideo(ev,file,type,onPct){
-  if(!/^video\/(mp4|quicktime|webm|x-m4v)$/.test(type))throw new Error(`${file.name} is a kind of video this can't take. Use MP4 or MOV.`);
+  if(!/^video\/(mp4|quicktime|webm|x-m4v|3gpp|3gpp2)$/.test(type))throw new Error(`${file.name} is a kind of video this can't take. Use MP4 or MOV.`);
   if(file.size>2*1024*1024*1024)throw new Error(`${file.name} is too big (2 GB limit).`);
   let direct=null;
   try{
@@ -698,6 +698,7 @@ $("#evForm").addEventListener("submit",async e=>{e.preventDefault();const m=$("#
 $("#evFDel").onclick=async()=>{const b=$("#evFDel"),ev=S.evEditing;if(!ev)return;
   if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent=`Tap again to delete ${plural(evPhotos(ev.id).length,"photo")} for everyone`;setTimeout(()=>{b.dataset.arm="";b.textContent="Delete event and its photos"},5000);return}
   b.disabled=true;try{await call("deleteEvent",ev.id);hideOv();S.ev=null;exitSel();await load();toast("Event deleted")}catch(err){$("#evFMsg").textContent=errMsg(err)}b.disabled=false};
+$("#phPick").setAttribute("accept","image/"+"*,video/"+"*");$("#pick").setAttribute("accept","image/"+"*,application/pdf,text/plain,.pdf,.txt");
 $("#upOk").onclick=()=>{clearTimeout(upHide);$("#upbar").hidden=true};
 $("#phPick").addEventListener("change",e=>{const f=Array.from(e.target.files||[]);e.target.value="";if(f.length)addPhotos(f)});
 $("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-who]");if(!b)return;const id=b.dataset.who;if(!id)S.pf={};else if(S.pf[id])delete S.pf[id];else S.pf[id]=1;const ev=curEv();if(ev)renderEvent(ev)});
