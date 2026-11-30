@@ -59,7 +59,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 10px 24px -8px rgba(0,0,0,.45);display:none;z-index:5}
 @media(max-width:600px){.fab{display:inline-flex}.top .add{display:none}}
 .ov{position:fixed;inset:0;background:rgba(20,10,5,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:10;padding:4vh 16px}
-.sheet{background:var(--bg);width:100%;max-width:780px;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);overflow:hidden}
+.sheet{background:var(--bg);width:100%;max-width:780px;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);overflow:hidden;overflow:clip}
 @media(max-width:600px){.ov{padding:0}.sheet{border-radius:0;min-height:100%}}
 .sh-top{position:sticky;top:0;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1;flex-wrap:wrap}
 .sh-top div{display:flex;gap:8px;flex-wrap:wrap}
@@ -235,7 +235,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 
 <div class="ov" id="edit" hidden role="dialog" aria-modal="true" aria-labelledby="eTitle">
   <div class="sheet">
-    <div class="sh-top"><button class="btn ghost" id="eClose" type="button">Cancel</button><strong id="eTitle" hidden>Share a recipe</strong><button class="btn pri" id="fSaveTop" type="submit" form="form">Save recipe</button></div>
+    <div class="sh-top"><button class="btn ghost" id="eClose" type="button">Cancel</button><strong id="eTitle" hidden>Share a recipe</strong><button class="btn pri" id="fSaveTop" type="button">Save recipe</button></div>
     <form class="sh-body form" id="form" novalidate>
       <div class="drop" id="uploadBox">
         <p>Have a photo of the recipe card, a cookbook page or a PDF? Attach it. You can also paste a link or type the recipe in below, in any combination.</p>
@@ -561,7 +561,7 @@ $("#vDel").onclick=async()=>{
   b.disabled=false;
 };
 $("#eClose").onclick=()=>{const id=S.edit&&S.edit.id;S.edit=null;hideOv();if(id)openView(id)};
-$("#form").addEventListener("submit",save);
+$("#form").addEventListener("submit",save);$("#fSaveTop").onclick=()=>save({preventDefault(){}});
 $("#pick").addEventListener("click",()=>{if(S.busy)return;const m=$("#upMsg");m.className="msg";m.textContent="Getting it from your phone… after you pick, it can take a few seconds to show up here."});
 $("#pick").addEventListener("cancel",()=>{if(!S.busy)$("#upMsg").textContent=""});
 $("#pick").addEventListener("change",e=>{const f=Array.from(e.target.files||[]);e.target.value="";if(f.length)addFiles(f)});
