@@ -153,6 +153,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 .upbar .track{grid-column:1 / -1;height:10px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
 .upbar .track i{display:block;height:100%;width:0;background:var(--mus);border-radius:999px;transition:width .3s}
 .upbar.wait .track i{width:40%!important;transition:none;animation:upslide 1.3s infinite ease-in-out}@keyframes upslide{0%{margin-left:-40%}100%{margin-left:100%}}
+#upMsg:not(:empty){background:#fff1c9;color:#2b1e17;padding:12px 14px;border-radius:12px;font-weight:600;font-size:16px}#upMsg.ok:not(:empty){background:#d9f2e2;color:#14532d}
 .upbar.ok{background:#1f7a45}.upbar.ok .track{display:none}
 .upbar.bad{background:#a12a1a}.upbar.bad .track{display:none}
 .btn.busy{opacity:.55;pointer-events:none}
@@ -478,12 +479,13 @@ async function shrink(file){
 }
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=rej;r.readAsDataURL(blob)});
 async function addFiles(list){
-  const msg=$("#upMsg");msg.textContent="";
-  for(const file of list){
+  const msg=$("#upMsg");msg.textContent="";msg.className="msg";
+  let bad=0,k=0;const say=t=>{msg.className="msg";msg.textContent=t;try{msg.scrollIntoView({block:"nearest"})}catch(e){}};
+  for(const file of list){k++;if(!bad)say(`Uploading ${list.length===1?"it":k+" of "+list.length}… keep this open.`);
     const n=(file.name||"file").toLowerCase();let type=(file.type||"").split(";")[0];
     if(!type)type=/\.pdf$/.test(n)?"application/pdf":/\.txt$/.test(n)?"text/plain":/\.jpe?g$/.test(n)?"image/jpeg":/\.png$/.test(n)?"image/png":/\.hei[cf]$/.test(n)?"image/heic":"";
-    if(!(/^image\/(png|jpeg|gif|webp|heic|heif)$/.test(type)||type==="application/pdf"||type==="text/plain")){msg.textContent=`${file.name} can't be attached. Use a photo, a PDF or a text file. For a Word file, save it as a PDF first.`;continue}
-    if(file.size>40e6){msg.textContent=`${file.name} is too big.`;continue}
+    if(!(/^image\/(png|jpeg|gif|webp|heic|heif)$/.test(type)||type==="application/pdf"||type==="text/plain")){msg.textContent=`${file.name} can't be attached. Use a photo, a PDF or a text file. For a Word file, save it as a PDF first.`;bad++;continue}
+    if(file.size>40e6){msg.textContent=`${file.name} is too big.`;bad++;continue}
     S.busy++;renderFiles();
     try{
       let b=file,t=type;
@@ -491,9 +493,10 @@ async function addFiles(list){
       if(b.size>15e6)throw new Error(`${file.name} is too big (15 MB limit).`);
       const res=await call("uploadFile",file.name||"recipe file",t,await b64(b));
       if(res&&okId(res.id)){S.files.push(res);if(String(t).indexOf("image/")===0){try{S.blobs[res.id]=URL.createObjectURL(b)}catch(e){}}}
-    }catch(e){msg.textContent=errMsg(e)}
+    }catch(e){msg.textContent=errMsg(e);bad++}
     S.busy--;renderFiles();
   }
+  if(!bad){msg.className="msg ok";msg.textContent=`✓ ${list.length===1?"Attached":"All "+list.length+" attached"}. Now add a recipe name and tap Save recipe.`}
 }
 const isWeb=l=>typeof l==="string"&&(l.indexOf("https:/"+"/")===0||l.indexOf("http:/"+"/")===0);
 const fixLink=v=>{v=String(v||"").trim().replace(/\s/g,"");return v&&!isWeb(v.toLowerCase())?"https:/"+"/"+v:v};
@@ -559,6 +562,8 @@ $("#vDel").onclick=async()=>{
 };
 $("#eClose").onclick=()=>{const id=S.edit&&S.edit.id;S.edit=null;hideOv();if(id)openView(id)};
 $("#form").addEventListener("submit",save);
+$("#pick").addEventListener("click",()=>{if(S.busy)return;const m=$("#upMsg");m.className="msg";m.textContent="Getting it from your phone… after you pick, it can take a few seconds to show up here."});
+$("#pick").addEventListener("cancel",()=>{if(!S.busy)$("#upMsg").textContent=""});
 $("#pick").addEventListener("change",e=>{const f=Array.from(e.target.files||[]);e.target.value="";if(f.length)addFiles(f)});
 $("#files").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){S.files.splice(+b.dataset.rm,1);renderFiles()}});
 const drop=$("#uploadBox");
