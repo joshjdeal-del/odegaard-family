@@ -235,7 +235,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 
 <div class="ov" id="edit" hidden role="dialog" aria-modal="true" aria-labelledby="eTitle">
   <div class="sheet">
-    <div class="sh-top"><button class="btn ghost" id="eClose" type="button">Cancel</button><strong id="eTitle">Share a recipe</strong></div>
+    <div class="sh-top"><button class="btn ghost" id="eClose" type="button">Cancel</button><strong id="eTitle" hidden>Share a recipe</strong><button class="btn pri" id="fSaveTop" type="submit" form="form">Save recipe</button></div>
     <form class="sh-body form" id="form" novalidate>
       <div class="drop" id="uploadBox">
         <p>Have a photo of the recipe card, a cookbook page or a PDF? Attach it. You can also paste a link or type the recipe in below, in any combination.</p>
@@ -504,17 +504,17 @@ const linkHost=l=>{try{return new URL(l).hostname.replace(/^www\./,"")}catch(e){
 const okLink=l=>isWeb(l.toLowerCase())&&linkHost(l).indexOf(".")>0;
 const lines=(s,steps)=>s.split(/\n+/).map(x=>x.replace(steps?/^\s*(?:[-*•]|step\s*\d+[:.)]?|\d+\s*[.):])\s{0,}/i:/^\s{0,}[-*•]\s{0,}/,"").trim()).filter(Boolean);
 async function save(e){
-  e.preventDefault();const msg=$("#fMsg");msg.textContent="";
+  e.preventDefault();const msg={set textContent(t){$("#fMsg").textContent=t;if(t)toast(t)}};$("#fMsg").textContent="";
   if(S.busy){msg.textContent="Wait for the upload to finish.";return}
   const data={id:S.edit?S.edit.id:"",link:fixLink($("#fLink").value),title:$("#fTitle").value.trim(),categories:pickedCats(),from:$("#fFrom").value.trim(),time:$("#fTime").value.trim(),servings:$("#fServ").value.trim(),story:$("#fStory").value.trim(),ingredients:lines($("#fIng").value,false),steps:lines($("#fSteps").value,true),notes:$("#fNotes").value.trim(),files:S.files};
   if(!data.title){msg.textContent="Give the recipe a name.";$("#fTitle").focus();return}
   if(!data.categories.length){msg.textContent="Pick at least one category.";$("#fCats").scrollIntoView({block:"center"});return}
   if(data.link&&!okLink(data.link)){msg.textContent="That link doesn't look like a web address.";$("#fLink").focus();return}
   if(!data.ingredients.length&&!data.steps.length&&!data.files.length&&!data.link){msg.textContent="Add the ingredients and directions, a link, or a photo or file of the recipe.";return}
-  const btn=$("#fSave");btn.disabled=true;btn.textContent="Saving…";
+  const btns=[$("#fSave"),$("#fSaveTop")];btns.forEach(b=>{b.disabled=true;b.textContent="Saving…"});
   try{const r=await call("saveRecipe",data);S.edit=null;hideOv();toast("Recipe saved");await load().catch(()=>{});if(r&&r.id)openView(r.id)}
   catch(err){msg.textContent=errMsg(err)}
-  btn.disabled=false;btn.textContent="Save recipe";
+  btns.forEach(b=>{b.disabled=false;b.textContent="Save recipe"});
 }
 
 const when=t=>new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
